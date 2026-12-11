@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026. 경일여고 학생부 심층 분석 및 3학년 진로 설계 워크시트 작성 도우미</title>
+<meta name="claude:search" content="고등학교 3학년 선택 교과 25종의 대단원·중단원 목차, 쪽수, 학습 목표, 핵심 개념을 한곳에서 찾아보는 탐색 페이지입니다. 교과 탭으로 과목 카드를 열어 단원별 내용을 읽거나, 검색창에 낱말을 입력해 모든 과목에서 관련 단원을 한꺼번에 찾고, 관심 과목을 최대 4개까지 담아 둘 수 있습니다. 짙은 남색 머리 영역과 흰 카드로 이루어진 모바일 친화 화면이며, 교과서 목차 검색기나 진로 설계 참고 자료로도 쓸 수 있습니다.">
+<style>
+:root{
+  /* 색 — 파라타항공 색 단계에서 가져온 값 (디자인시스템.md 2장) */
+  --navy:#03265e; --navy-deep:#021840;
+  --indigo:#001ee6; --indigo-soft:#ebf0ff; --indigo-ink:#0017b3;
+  --red:#d60000; --red-deep:#a30000;
+  --text:#1d1d1f; --text-sub:#6e6e73; --text-mute:#86868b;
+  --line:#d2d2d7; --line-soft:#e8e8ed; --bg:#f5f5f7; --card:#fff;
+  --green-bg:#e6f6f1; --green-ink:#00704f; --fuchsia-bg:#fff5fc; --fuchsia-ink:#b82b9e;
+  --mark:#ffb2004d;
+  --on-navy-10:#ffffff1a; --on-navy-20:#fff3; --on-navy-70:#ffffffb3; --on-navy-80:#fffc;
+  /* 모서리 */
+  --r-8:.5rem; --r-12:.75rem; --r-16:1rem; --r-24:1.5rem; --r-full:9999px;
+  /* 그림자 */
+  --sh-card:0 .25rem .75rem 0 #0000001f; --sh-card-2:0 .25rem 1rem 0 #00000014; --sh-comp:0 .125rem .25rem 0 #00000014;
+  /* 글자 */
+  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --pad-x:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5rem;font-size:1rem;font-weight:400}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.inner{max-width:1080px;margin:0 auto;padding:0 var(--pad-x)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px var(--pad-x) 56px}
+
+/* 머리 영역 */
+.hero{background:var(--navy);color:#fff;padding:32px 0 8px}
+h1{font-size:2rem;line-height:2.5rem;font-weight:700;margin:0 0 16px;letter-spacing:-.02em;color:#fff}
+.source{margin:12px 0 0;color:var(--on-navy-80);font-size:.875rem;line-height:1.25rem}
+.source b{color:#fff;margin-right:6px}
+.guide{background:var(--on-navy-10);border-radius:var(--r-16);padding:16px 20px;color:var(--on-navy-80);font-size:.875rem;line-height:1.25rem}
+.guide b{color:#fff;font-weight:700}
+.guide>b{display:block;margin-bottom:4px;font-size:1rem}
+.guide ol{margin:4px 0 0;padding-left:1.2em}
+.guide li{margin:4px 0}
+
+/* 검색 */
+.searchbar{position:sticky;top:0;z-index:20;background:var(--navy);padding:12px 0 20px;border-radius:0 0 var(--r-24) var(--r-24);box-shadow:var(--sh-card-2)}
+.searchrow{display:flex;gap:8px;align-items:center}
+.searchrow input[type=search]{flex:1;font:inherit;font-size:1.125rem;line-height:1.625rem;font-weight:500;padding:14px 24px;border:2px solid transparent;border-radius:var(--r-full);background:var(--on-navy-10);color:#fff;min-width:0;-webkit-appearance:none;appearance:none}
+.searchrow input[type=search]::placeholder{color:var(--on-navy-70)}
+.searchrow input[type=search]:focus{outline:none;border-color:#fff;background:var(--on-navy-20)}
+.searchrow input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+.searchbar .btn{background:#fff;border-color:#fff;color:var(--navy);font-weight:700}
+.searchbar .btn:hover{background:var(--indigo-soft);border-color:var(--indigo-soft);color:var(--navy)}
+.searchbar .chip{background:var(--on-navy-10);color:#fff}
+.searchbar .chip:hover{background:var(--on-navy-20)}
+.searchbar .hint,.searchbar .opt{color:var(--on-navy-80)}
+
+/* 버튼·칩 */
+.btn{font:inherit;font-size:.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 16px;border-radius:var(--r-full);white-space:nowrap}
+.btn:hover{border-color:var(--indigo);color:var(--indigo)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-deep);border-color:var(--red-deep);color:#fff}
+.btn.small{padding:4px 12px;font-size:.75rem;line-height:1.125rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chip{background:var(--indigo-soft);color:var(--indigo-ink);border:0;border-radius:var(--r-full);padding:4px 12px;font-size:.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;font-family:inherit}
+.chip:hover{background:#d6e0ff}
+.hint{color:var(--text-sub);font-size:.875rem;line-height:1.25rem}
+.opt{display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--text-sub);margin-top:12px}
+.opt input{width:18px;height:18px;accent-color:var(--red)}
+
+/* 내 선택 과목 */
+.sel{background:var(--card);border-radius:var(--r-24);box-shadow:var(--sh-card);padding:20px 24px;margin:0 0 16px}
+.sel h2{font-size:1.25rem;line-height:1.75rem;font-weight:700;margin:0 0 12px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.slot{border:1.5px dashed var(--line);border-radius:var(--r-16);padding:8px 12px;min-height:56px;font-size:.875rem;line-height:1.25rem;background:var(--bg)}
+.slot b{display:block;font-size:.75rem;line-height:1.125rem;color:var(--text-sub);font-weight:700}
+.slot.on{border-style:solid;border-color:var(--indigo);background:var(--indigo-soft)}
+.slot .x{float:right;border:0;background:none;cursor:pointer;color:var(--text-sub);font-size:1.125rem;line-height:1}
+
+/* 교과 탭 */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;font:inherit;font-size:.875rem;line-height:1.25rem;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 20px;border-radius:var(--r-full);font-weight:700}
+.tab:hover{border-color:var(--navy)}
+.tab[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab small{opacity:.7;font-weight:500;margin-left:4px}
+
+/* 과목 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.card{background:var(--card);border-radius:var(--r-24);box-shadow:var(--sh-card);padding:24px}
+.card.open{grid-column:1/-1}
+.card.missing{background:var(--bg);box-shadow:none;border:1px dashed var(--line)}
+.card.selected{box-shadow:0 0 0 2px var(--indigo),var(--sh-card-2)}
+.chead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.cname{font-size:1.25rem;line-height:1.75rem;font-weight:700;margin:0}
+.cpub{color:var(--text-sub);font-size:.875rem;line-height:1.25rem}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.badge{font-size:.75rem;line-height:1.125rem;font-weight:500;border-radius:var(--r-8);padding:2px 8px;background:var(--line-soft);color:var(--text-sub)}
+.badge.ocr{background:var(--fuchsia-bg);color:var(--fuchsia-ink)}
+.badge.plan{background:var(--green-bg);color:var(--green-ink)}
+.badge.sel-on{background:var(--indigo-soft);color:var(--indigo-ink)}
+.pick{display:flex;align-items:center;gap:8px;font-size:.875rem;white-space:nowrap;cursor:pointer;padding:4px 8px;border-radius:var(--r-full)}
+.pick input{width:18px;height:18px;accent-color:var(--red)}
+.cactions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.detail{display:none;margin-top:16px;border-top:1px solid var(--line-soft);padding-top:16px}
+.card.open .detail{display:block}
+
+/* 단원 */
+.unit{border:1px solid var(--line-soft);border-radius:var(--r-16);margin:12px 0;background:#fff;overflow:hidden}
+.unit>.uh{display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 16px;font-weight:700}
+.unit>.uh:hover,.unit.open>.uh{background:var(--bg)}
+.unit>.uh .arrow{transition:transform .15s;color:var(--text-sub)}
+.unit.open>.uh .arrow{transform:rotate(90deg)}
+.unit>.ub{display:none;padding:4px 16px 16px}
+.unit.open>.ub{display:block}
+.mid{margin:12px 0 8px;padding-left:12px;border-left:3px solid var(--indigo-soft)}
+.mid>.mt{font-weight:700}
+.leaf{margin:12px 0;padding:12px 16px;border:1px solid var(--line-soft);border-radius:var(--r-12);background:#fff}
+.leaf .lt{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.leaf .ltt{font-weight:700}
+.pg{color:var(--text-sub);font-weight:400;font-size:.875rem;margin-left:8px}
+.goals{margin:8px 0 4px;padding-left:1.2em}
+.goals li{margin:2px 0}
+.glabel{font-size:.75rem;line-height:1.125rem;color:var(--text-sub);font-weight:700;margin-top:8px}
+.kws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.kws .klabel{font-size:.75rem;color:var(--text-sub);font-weight:700}
+.note{font-size:.875rem;line-height:1.25rem;color:var(--text-sub);margin:4px 0}
+.inherit{font-size:.875rem;color:var(--text-sub)}
+.intro{font-size:.875rem;line-height:1.25rem;color:var(--text-sub);background:var(--bg);border-radius:var(--r-12);padding:8px 12px;margin:8px 0}
+.res-sub{margin:24px 0 8px;font-size:1.25rem;line-height:1.75rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.res-sub .cnt{font-weight:400;color:var(--text-sub);font-size:.875rem}
+.path{font-size:.75rem;line-height:1.125rem;color:var(--text-sub)}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 24px;border-radius:var(--r-full);font-size:.875rem;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;box-shadow:var(--sh-card)}
+.toast.show{opacity:.97}
+.empty{padding:40px 24px;text-align:center;color:var(--text-sub);background:var(--card);border-radius:var(--r-24);box-shadow:var(--sh-card)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.75rem;line-height:1.125rem;color:var(--text-sub);margin:0 0 12px;align-items:center}
+.footer{background:var(--navy);color:var(--on-navy-80);font-size:.875rem;line-height:1.25rem;padding:32px 0 40px}
+
+@media (max-width:640px){
+  :root{--pad-x:16px}
+  h1{font-size:1.5rem;line-height:2rem}
+  .hero{padding-top:24px}
+  .slots{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr}
+  .chead{flex-direction:column}
+  .card,.sel{padding:20px}
+  .searchrow input[type=search]{font-size:1rem;padding:12px 20px}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .hero,.footer{background:#fff;color:#000;padding:0 0 8px}
+  .source{color:#000}
+  .source b{color:#000}
+  h1{color:#000;font-size:16pt}
+  .wrap,.inner{max-width:none;padding:0}
+  .leaf.extra{display:block !important}
+  .searchbar,.tabs,.sel,.btn,.pick,.toast,.legend,.cactions,.opt,.hint,.unit .arrow,.guide{display:none !important}
+  .card{break-inside:auto;box-shadow:none;border:1px solid #999;margin:0 0 10px;page-break-inside:auto;border-radius:8px}
+  .card .detail{display:block !important}
+  .unit>.ub{display:block !important}
+  .unit{break-inside:auto}
+  .leaf{break-inside:avoid}
+  .grid{display:block}
+  .chip{border:1px solid #99a;background:#fff;color:#000}
+  #results .res-card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="inner">
+  <h1>2026. 경일여고 학생부 심층 분석 및 3학년 진로 설계 워크시트 작성 도우미</h1>
+  <div class="guide" id="guide">
+    <b>이렇게 써 보세요</b>
+    <ol>
+      <li>위쪽 <b>교과 탭</b>에서 과목 카드를 열면 대단원 → 중단원 → <b>학습 목표</b>와 <b>핵심 개념</b>을 볼 수 있어요.</li>
+      <li><b>검색창</b>에 ‘효소’, ‘기후’, ‘데이터’, ‘확률’처럼 궁금한 낱말을 쓰면 모든 과목에서 관련 단원이 한꺼번에 나와요.</li>
+      <li>마음에 드는 과목은 카드의 <b>‘내 선택’</b>을 눌러 <b>‘내 선택 과목’</b>(최대 4개)에 담아 두고, 학습 목표와 핵심 개념을 워크시트 작성에 참고하세요.</li>
+    </ol>
+  </div>
+  <p class="source"><b>자료 출처</b> 이 페이지는 2027년에 여러분이 사용하게 될 교과서의 실제 PDF 파일(25종)을 읽어 단원 이름·쪽수·학습 목표를 추출한 내용입니다. 핵심 개념은 단원 제목과 학습 목표에서 골랐고, 교과서에 학습 목표가 없는 과목(미디어 영어·심화 영어·역사로 탐구하는 현대 세계)은 ‘교수학습 및 평가 운영 계획 예시’ 문서에서 옮겨 <span class="badge plan">운영 계획 예시</span> 배지를 붙였어요.</p>
+</div></header>
+
+<div class="searchbar" id="searchbar"><div class="inner">
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="탐구 키워드를 입력하세요 (예: 효소, 기후, 데이터, 확률)" autocomplete="off" aria-label="키워드 검색">
+    <button class="btn" id="qclear" type="button">지우기</button>
+  </div>
+  <div class="chips" id="examples" aria-label="검색 예시">
+    <span class="hint" style="margin:0">예시:</span>
+  </div>
+  <label class="opt" id="onlysel-wrap"><input type="checkbox" id="onlysel"> 내 선택 과목에서만 찾기</label>
+</div></div>
+
+<div class="wrap">
+  <div class="sel" id="selbox">
+    <h2>내 선택 과목 <span class="hint" id="selcount"></span></h2>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="badge ocr">OCR</span> 스캔 글자 인식으로 읽은 내용(글자가 조금 틀릴 수 있음)</span>
+    <span><span class="badge plan">운영 계획 예시</span> 교과서 대신 ‘교수학습 및 평가 운영 계획 예시’ 문서에서 옮긴 내용</span>
+  </div>
+
+  <div id="tabsArea">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </div>
+  <div id="results" hidden></div>
+
+</div>
+<footer class="footer"><div class="inner">
+  2027년에 여러분이 사용하게 될 실제 교과서 PDF 파일에서 추출해 정리한 자료입니다. 스캔본에서 읽은 내용은 ‘OCR’ 배지가 붙어 있고 글자가 조금 틀릴 수 있어요. 학교에서 쓰는 교과서의 판본에 따라 쪽수가 다를 수 있으니 수업 교과서와 함께 확인해 주세요.
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="data" type="application/json">{"subjects":[{"id":"kor1","cat":"국어","name":"화법과 언어","pub":"미래엔","status":"ok","note":"","units":[{"t":"1 화법과 언어의 이해와 성찰","p":10,"g":["언어를 인간의 삶과 관련지어 이해한다."],"s":"t","c":[{"t":"(1) 언어와 국어생활","p":10,"c":[{"t":"언어와 국어생활의 성찰","p":12,"k":["언어","사고","사회","문화","국어생활","성찰과 개선"],"ig":1}]},{"t":"(2) 언어의 공공성과 담화 관습","p":20,"c":[{"t":"언어의 공공성","p":20,"k":["언어","공공성","인간","관련지어"],"ig":1},{"t":"언어 공동체와 담화 관습","p":21,"k":["언어","공동체","담화","관습"],"ig":1}]}]},{"t":"2 음운과 단어의 탐구","p":42,"g":["표준 발음을 이해하고 정확하게 발음하는 국어생활을 한다."],"s":"t","c":[{"t":"(1) 음운과 표준 발음","p":42,"c":[{"t":"표준 발음의 원리","p":43,"k":["표준 발음","음운 변동","교체","탈락","첨가","축약"],"ig":1}]},{"t":"(2) 품사의 분류와 활용","p":56,"c":[{"t":"국어의 품사와 특성","p":58,"k":["국어","품사","특성"],"ig":1}]},{"t":"(3) 단어의 짜임과 의미","p":70,"c":[{"t":"단어의 짜임","p":70,"k":["단어","짜임","표준","발음","국어생활"],"ig":1},{"t":"단어의 의미 관계","p":71,"k":["단어","표준","발음","국어생활"],"ig":1}]}]},{"t":"3 문장과 담화, 국어의 변화","p":92,"g":["문장의 짜임에 관한 지식을 활용하여 언어 자료를 분석하고 설명한다."],"s":"t","c":[{"t":"(1) 문장의 짜임과 문법 요소","p":92,"c":[{"t":"문장의 짜임","p":92,"k":["홑문장과 겹문장","안은문장","이어진문장  \b","문장","짜임"],"ig":1},{"t":"문법 요소의 활용","p":93,"k":["홑문장과 겹문장","안은문장","이어진문장  \b","문장 종결 표현","높임 표현","시간 표현  \b"],"ig":1}]},{"t":"(2) 담화의 맥락과 응집성","p":114,"c":[{"t":"담화의 맥락과 어휘","p":115,"k":["담화","맥락","어휘"],"ig":1},{"t":"담화의 응집성과 구조","p":115,"k":["담화","응집성","구조"],"ig":1}]},{"t":"(3) 국어의 변화","p":130,"c":[{"t":"국어의 변화와 시대별 특징","p":132,"k":["국어","변화","시대별"],"ig":1}]}]},{"t":"4 대인 관계와 의사소통 전략","p":150,"g":["자아 개념이 의사소통에 미치는 영향을 인식한다."],"s":"t","c":[{"t":"(1) 관계 형성을 위한 대화","p":150,"c":[{"t":"자아 개념과 관계 형성","p":152,"k":["대화","자아 개념","의사소통 방식  \b","자기 표현","공감적 듣기","자아"],"ig":1}]},{"t":"(2) 발표와 효과적 표현 전략","p":162,"c":[{"t":"발표의 표현 전략","p":163,"k":["발표","전략","자아","개념","의사소통","미치"],"ig":1}]},{"t":"(3) 호소력 있는 연설","p":174,"c":[{"t":"연설의 설득 전략","p":175,"k":["연설","설득","전략"],"ig":1}]}]},{"t":"5 협력적 의사소통과 문제 해결","p":192,"g":["토의 주제와 관련된 다양한 자료를 활용하여 공동체의 문제를 분석한다."],"s":"t","c":[{"t":"(1) 문제 해결과 토의","p":192,"c":[{"t":"합리적 문제 해결을 위한 토의","p":194,"k":["토의","자료 탐색","판단 준거","토의 준비하기","토의 실행하기","토의 정리하기"],"ig":1}]},{"t":"(2) 반대 신문과 토론","p":206,"c":[{"t":"반대 신문하며 토론하기","p":208,"k":["반대","자료","공동체"],"ig":1}]},{"t":"(3) 대안을 찾는 협상","p":220,"c":[{"t":"협상을 통한 의사 결정","p":222,"k":["협상","의사","결정"],"ig":1}]}]}]},{"id":"kor2","cat":"국어","name":"언어생활 탐구","pub":"비상교육","status":"ok","note":"","units":[{"t":"삶과 만나는 언어생활","p":11,"c":[{"t":"01 언어생활 탐구의 필요성","p":10,"g":["언어생활에 대한 탐구가 필요한 이유를 이해한다.","자신과 공동체의 언어생활에 대한 민감성과 책임감을 지닌다."],"s":"t","c":[{"t":"탐구1 언어생활 탐구의 이유","p":11,"k":["언어생활","공동체","민감성","책임감"],"ig":1},{"t":"탐구2 언어생활의 민감성과 책임감","p":18,"k":["언어생활","민감성","책임감"],"ig":1}]},{"t":"02 언어생활 탐구 과정","p":28,"g":["언어생활에서 의미 있는 탐구 주제를 발견한다.","탐구 절차에 따라 언어 자료를 수집하고 비판적으로 분석한다.","언어 자료를 평가·해석하고 그 결과를 공유한다."],"s":"t","c":[{"t":"탐구1 탐구 주제 발견하고 언어 자료 수집·분석하기","p":30,"k":["언어","자료","수집"],"ig":1},{"t":"탐구2 언어 자료 평가하고 결과 공유하기","p":36,"k":["언어","자료","언어생활","절차","비판적"],"ig":1}]}]},{"t":"교과와 전문 분야의 언어생활","p":53,"c":[{"t":"01 교과의 언어","p":52,"g":["다양한 교과에서 언어 사용 주체의 의도가 반영된 표현 전략과 그 효과를 파악한다.","다양한 교과에 사용된 언어를 비교·분석하여 학습을 위한 언어의 표현 방식과 특성을 탐구한다."],"s":"t","c":[{"t":"탐구1 역사 교과의 언어","p":53,"k":["언어","사용","주체","전략","방식","특성"],"ig":1},{"t":"탐구2 과학 교과의 언어","p":63,"k":["과학","언어","사용","주체","전략","방식"],"ig":1}]},{"t":"02 전문 분야의 언어","p":72,"g":["글과 담화의 소통 맥락을 고려하여 다양한 분야의 언어 자료에 나타난 표현 특성과 효과를 탐구한다.","다양한 전문 분야의 글이나 담화에 사용되는 전문어와 사고 도구어를 살펴본다."],"s":"t","c":[{"t":"탐구1 식음료 분야의 의사소통","p":73,"k":["식음료","분야","의사소통"],"ig":1},{"t":"탐구2 건축·세무 분야의 의사소통","p":82,"k":["건축","세무","분야","의사소통"],"ig":1}]}]},{"t":"나와 우리의 언어생활","p":103,"c":[{"t":"01 정체성을 이루는 언어","p":102,"g":["언어를 통해 자신의 정체성을 드러냄을 이해한다.","가정, 학교, 사회의 언어 사용에 나타난 정체성의 실현 양상을 탐구한다."],"s":"t","c":[{"t":"탐구1 나를 드러내는 언어","p":103,"k":["드러내","언어","정체성","드러냄","가정","학교"],"ig":1},{"t":"탐구2 우리를 드러내는 언어","p":113,"k":["드러내","언어","정체성","드러냄","가정","학교"],"ig":1}]},{"t":"02 관계를 만드는 언어","p":123,"g":["소속 여부, 친소 관계, 사회적 지위 관계 등에 따른 언어 사용의 공통점과 차이점을 비교한다.","가정, 학교, 사회의 언어 사용에 나타난 관계 형성의 양상을 탐구한다."],"s":"t","c":[{"t":"탐구1 문법에 담긴 관계","p":124,"k":["문법","담긴","소속","여부","친소","사회적"],"ig":1},{"t":"탐구2 호칭어와 지칭어에 담긴 관계","p":137,"k":["호칭어","지칭어","담긴"],"ig":1}]}]},{"t":"매체 환경과 언어생활","p":159,"c":[{"t":"01 매체 속에 담긴 사회","p":158,"g":["다양한 매체 환경에서 사회적 담론이 형성되는 맥락과 과정을 탐구한다.","사회적 담론이 형성되고 소통되는 과정을 통해 사회적 담론을 비판적으로 분석한다."],"s":"t","c":[{"t":"탐구1 매체 환경 속 사회적 담론","p":159,"k":["매체","환경","사회적","담론"],"ig":1},{"t":"탐구2 사회적 담론을 구성하는 매체 언어","p":172,"k":["사회적","담론","매체","언어"],"ig":1}]},{"t":"02 매체를 통해 만드는 사회","p":183,"g":["인터넷 언어 자료를 통해 사회적 인식이 형성되는 과정을 탐구한다.","인터넷 환경에서 주체적이고 능동적으로 바람직한 언어문화를 실천한다."],"s":"t","c":[{"t":"탐구1 소비자에서 생산자로","p":184,"k":["소비자","생산자","인터넷","언어","자료","사회적"],"ig":1},{"t":"탐구2 반응, 하고 받고 이끌고","p":192,"k":["반응","이끌","인터넷","언어","자료","사회적"],"ig":1}]}]},{"t":"품격 있는 언어생활","p":211,"c":[{"t":"01 바람직한 공공 언어 사용","p":210,"g":["품격 있는 언어생활의 특성을 이해하고 공공 언어의 실제를 탐구한다.","정확성, 적절성, 소통성, 품격 등을 중심으로 공공 언어의 실제를 탐구한다."],"s":"t","c":[{"t":"탐구1 공공 언어와 거리 좁히기","p":211,"k":["공공","언어","거리","좁히기"],"ig":1},{"t":"탐구2 슬기로운 공공 언어 생활","p":220,"k":["슬기로운","공공","언어"],"ig":1}]},{"t":"02 바람직한 언어문화 실천","p":233,"g":["언어가 우리 삶에서 담당하는 역할을 이해하고, 주체적·능동적으로 바람직한 언어문화를 실천한다.","일상에서 문제가 되는 표현의 특징을 분석하고, 바람직한 표현으로 개선한다."],"s":"t","c":[{"t":"탐구1 일상에 숨은 차별·혐오 표현","p":234,"k":["차별","혐오","언어","주체적","능동적","언어문화"],"ig":1},{"t":"탐구2 삶을 형성하는 일상의 언어","p":245,"k":["언어","주체적","능동적","언어문화"],"ig":1}]}]}]},{"id":"kor3","cat":"국어","name":"문학 감상과 비평","pub":"천재교과서","status":"ok","note":"","units":[{"t":"1 문학 감상과 비평의 이해","p":14,"c":[{"t":"(1) 문학 감상과 비평의 개념","p":12,"g":["문학 감상과 비평의 개념을 이해할 수 있다.","문학 감상과 비평을 하기 위한 기준 마련의 필요성을 이해할 수 있다."],"s":"o","c":[{"t":"작품 읽기 세상의 나무들_정현종","p":14,"k":["세상","나무들","정현종"],"ig":1},{"t":"창의·융합·모둠 문학 토론을 통한 감상 공유","p":20,"k":["문학","토론","감상","공유"],"ig":1}]},{"t":"(2) 문학 감상과 비평의 방법론","p":22,"g":["문학 감상과 비평의 방법론을 이해할 수 있다.","문학 감상과 비평의 방법론을 적용하여 작품을 감상하고 비평할 수 있다."],"s":"o","c":[{"t":"작품 읽기 날씨와 생활_은희경","p":28,"k":["날씨","은희경","문학","감상","비평","방법론"],"ig":1},{"t":"창의·융합·모둠 감상과 비평의 관점 탐구","p":37,"k":["감상","비평","관점"],"ig":1}]}]},{"t":"2 문학사 및 감상과 비평의 원리 탐구","p":48,"c":[{"t":"(1) 고전 문학 감상과 비평","p":46,"g":["고전 문학의 개념과 특징을 이해할 수 있다.","고전 문학사와 갈래별 변천 및 전개 과정을 이해할 수 있다.","고전 문학을 대표하는 정전과 고전을 감상하고 비평하며 문학적 가치를 파악할 수 있다."],"s":"o","c":[{"t":"작품 읽기 1 주몽 신화_작자 미상","p":48,"k":["주몽","신화","작자","미상"],"ig":1},{"t":"작품 읽기 2 시가 세 편_충담사, 정서, 황진이","p":55,"k":["충담사","황진","고전","문학","개념","문학사"],"ig":1},{"t":"작품 읽기 3 능양시집 서_박지원","p":64,"k":["능양시집","박지원","고전","문학","개념","문학사"],"ig":1},{"t":"창의·융합·모둠 한국 고전 문학 소개집 제작","p":72,"k":["한국","고전","문학","소개집","제작"],"ig":1}]},{"t":"(2) 현대 문학 감상과 비평","p":76,"g":["현대 문학의 개념과 특징을 이해할 수 있다.","현대 문학사와 갈래별 변천 및 전개 과정을 이해하고 고전 문학으로부터 현대 문학까지 계승되는 문학의 특질을 수용할 수 있다.","현대 문학을 대표하는 정전과 고전을 감상하고 비평하며 문학적 가치를 파악할 수 있다."],"s":"o","c":[{"t":"작품 읽기 1 골목 안_박태원","p":78,"k":["골목","박태원","현대","문학","개념","문학사"],"ig":1},{"t":"작품 읽기 2 옛날 옛적에 훠어이 훠이_최인훈","p":89,"k":["옛날","옛적","훠어","최인훈"],"ig":1},{"t":"작품 읽기 3 새가 있던 자리_천양희","p":98,"k":["있던","자리","천양희"],"ig":1},{"t":"창의·융합·모둠 한국 현대 문학 시공간 여행","p":108,"k":["한국","현대","문학","시공간","여행"],"ig":1}]}]},{"t":"3 문학 감상과 비평의 실제","p":120,"c":[{"t":"(1) 시 문학 감상과 비평","p":118,"g":["시에 담긴 정서와 사유, 운율 및 심상을 중심으로 작품을 감상하고 비평할 수 있다.","고전 문학과 현대 문학을 대표하는 시 문학의 정전과 고전을 감상하고 비평할 수 있다."],"s":"o","c":[{"t":"작품 읽기 1 장수산1_정지용","p":120,"k":["장수산","정지용","담긴","사유","운율","심상"],"ig":1},{"t":"작품 읽기 2 조그만 사랑 노래_황동규","p":127,"k":["조그","사랑","노래","황동규"],"ig":1},{"t":"창의·융합·모둠 시 비평문 쓰기","p":134,"k":["비평문","쓰기","담긴","사유","운율","심상"],"ig":1}]},{"t":"(2) 소설 문학 감상과 비평","p":138,"g":["소설의 서사와 플롯, 시점과 서술 방식을 중심으로 작품을 감상하고 비평할 수 있다.","고전 문학과 현대 문학을 대표하는 소설 문학의 정전과 고전을 감상하고 비평할 수 있다."],"s":"o","c":[{"t":"작품 읽기 1 운영전_작자 미상","p":140,"k":["운영전","작자","미상"],"ig":1},{"t":"작품 읽기 2 관내분실_김초엽","p":149,"k":["관내분실","김초엽","소설","서사","플롯","시점"],"ig":1},{"t":"창의·융합·모둠 학급 소설상 선정","p":163,"k":["학급","소설상","선정"],"ig":1}]},{"t":"(3) 극 문학 감상과 비평","p":166,"g":["극의 대사와 구성, 연출을 고려한 표현 방식을 중심으로 작품을 감상하고 비평할 수 있다.","고전 문학과 현대 문학을 대표하는 극 문학의 정전과 고전을 감상하고 비평할 수 있다."],"s":"o","c":[{"t":"작품 읽기 1 양주 별산대놀이_작자 미상","p":168,"k":["양주","별산대놀","작자","미상"],"ig":1},{"t":"작품 읽기 2 챙!_이강백","p":177,"k":["이강백","대사","구성","연출","방식","중심"],"ig":1},{"t":"창의·융합·모둠 극 비평 영상 제작","p":190,"k":["비평","영상","제작"],"ig":1}]},{"t":"(4) 교술 문학 감상과 비평","p":192,"g":["교술에 담긴 개성적 문체, 구성 및 작가 의식을 중심으로 작품을 감상하고 비평할 수 있다.","고전 문학과 현대 문학을 대표하는 교술 문학의 정전과 고전을 감상하고 비평할 수 있다."],"s":"o","c":[{"t":"작품 읽기 수많은 믿음의 교감_박완서","p":194,"k":["수많","믿음","교감"],"ig":1},{"t":"창의·융합·모둠 수필 창작 및 합평","p":206,"k":["수필","창작","합평"],"ig":1}]}]}]},{"id":"kor4","cat":"국어","name":"주제 탐구 독서","pub":"천재교육","status":"ok","note":"","units":[{"t":"주제 탐구 독서 어떻게 할까","p":6,"g":["주제 탐구 독서의 의미와 필요성을 이해할 수 있다."],"s":"t","k":["주제 탐구 독서","의미","필요성","독서","탐구"]},{"t":"1 인간, 유한을 넘어선 가능성","p":20,"g":["관심 있는 분야에서 탐구할 주제를 탐색할 수 있다.","\u0007학업과 진로 탐색을 위해 주제 탐구의 독서 목적을 수립하고 주제를 선정할 수 있다."],"s":"t","c":[{"t":"죽어야 다시 태어나는 별, 초신성","p":20,"k":["죽어야","다시","태어","초신성"],"ig":1},{"t":"생명체는 왜 늙어 갈까","p":28,"k":["생명체","늙어","갈까"],"ig":1},{"t":"발굴하는 직업","p":36,"k":["직업","관심","분야","학업","탐색","목적"],"ig":1}]},{"t":"2 욕망, 나를 움직이는 힘","p":62,"g":["관심 분야의 책과 자료가 지닌 특성을 파악하며 주제 탐구 독서를 할 수 있다."],"s":"t","c":[{"t":"왜 우리는 높은 건물에 열광할까","p":62,"k":["건물","열광할까","관심","분야","자료","지닌"],"ig":1},{"t":"번영을 만든 건 경제적 욕망이다","p":70,"k":["번영","만든","경제적","욕망"],"ig":1},{"t":"내 안에 있는 욕망을 만나다","p":80,"g":["난 과정을 파악한다.탐구하며 독서하다"],"s":"t","k":["욕망","관심","분야","자료","지닌","특성"]}]},{"t":"3 창조, 새롭고 이로워지는 길","p":106,"g":["주제에 관련된 책과 자료를 종합하여 읽으며 자신의 관점과 견해를 형성할 수 있다.","\u0007매체를 포함한 다양한 방법으로 주제 탐구 독서의 과정이나 결과를 사회적으로 공유하고 소통할 수 있다."],"s":"t","c":[{"t":"개천 용의 인정 투쟁","p":106,"k":["개천","인정","투쟁"],"ig":1},{"t":"코끼리와 유연한 로봇 팔","p":118,"k":["코끼리","로봇","자료","읽으","관점","매체"],"ig":1},{"t":"창의성에 대한 인공 지능의 도전","p":126,"g":["견해를 말해 보자.탐구하며 독서하다"],"s":"t","k":["창의성","인공","지능","도전"]}]},{"t":"4 미래, 함께 준비하는 내일","p":150,"g":["주제에 관련된 책과 자료를 종합하여 읽으며 자신의 관점과 견해를 형성할 수 있다.","\u0007주제 탐구 독서를 생활화하여 주도적으로 삶을 성찰하고 계발할 수 있다."],"s":"t","c":[{"t":"워터 월드의 시대가 온다","p":150,"k":["워터","월드","시대"],"ig":1},{"t":"사이보그가 되다","p":160,"k":["사이보그","자료","읽으","관점","주도적"],"ig":1},{"t":"씬짜오, 씬짜오","p":168,"k":["씬짜오","자료","읽으","관점","주도적"],"ig":1}]}]},{"id":"eng1","cat":"영어","name":"미디어 영어","pub":"NE능률","status":"ok","note":"","units":[{"t":"Lesson 1 Media in My Life","p":8,"g":["다양한 미디어 매체가 자신의 일상생활에서 어떻게 사용되는지 점검하고, 자신에게 어떠한 영향을 주는지 생각해 본다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"Who Are You Online?","p":10,"k":["Online","미디어","매체","일상생활"],"ig":1},{"t":"Two Sides of Social Media","p":12,"k":["Two","Sides","Social","미디어","매체","일상생활"],"ig":1},{"t":"Vlogging Media Moments","p":15,"k":["Vlogging","Media","Moments","미디어","매체","일상생활"],"ig":1}]},{"t":"Lesson 2 Smart Guides to Media","p":30,"g":["다양한 미디어에서 얻게 되는 정보를 올바르게 분석하고 미디어 리터러시를 함양하여 현명한 미디어 소비자가 되는 방법을 알아본다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-04] 미디어 정보를 비판적 태도로 검색 선정, 비교 및 분석한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-09] 미디어 정보를 창의적, 비판적으로 처리하기 위해 정보의 출처를 확인하고 정보 보안을 준수한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"Is Seeing Believing?","p":32,"k":["Seeing","Believing","미디어","리터러시","소비자"],"ig":1},{"t":"Information All Around Us","p":34,"k":["Information","All","Around","미디어","리터러시","소비자"],"ig":1},{"t":"Be Media Wise","p":37,"k":["Media","Wise","미디어","리터러시","소비자"],"ig":1}]},{"t":"Lesson 3 Embrace Diversity in Media","p":52,"g":["다양한 미디어 속 고정관념을 비판적으로 분석하고 평가하여 균형 잡힌 시각을 기른다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-04] 미디어 정보를 비판적 태도로 검색 선정, 비교 및 분석한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-07] 미디어에서 접하는 다양한 시청각 단서를 이해하거나 적절하게 표현한다.","[12미영01-08] 미디어에서 제시된 작품을 감상하고 다양한 관점에서 평가한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"Be Aware of Stereotypes","p":54,"k":["Aware","Stereotypes","미디어","고정관념","비판적"],"ig":1},{"t":"Media Shape Our Thinking","p":56,"k":["Media","Shape","Thinking","미디어","고정관념","비판적"],"ig":1},{"t":"We Are Who We Are","p":58,"k":["미디어","고정관념","비판적"],"ig":1}]},{"t":"Lesson 4 We Are Storytellers","p":74,"g":["스토리텔링의 다양한 종류와 효과를 이해하고, 이를 활용하여 자신만의 이야기를 창의적으로 구성하고 표현한다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"I’m a Big Fan!","p":76,"k":["Big","Fan","스토리텔링","이야기","창의적"],"ig":1},{"t":"What Moves Minds","p":78,"k":["Moves","Minds","스토리텔링","이야기","창의적"],"ig":1},{"t":"Into a New World of Storytelling","p":81,"k":["Into","New","World","스토리텔링","이야기","창의적"],"ig":1}]},{"t":"Lesson 5 News Inspires Change","p":96,"g":["저널리즘의 다양한 사례를 살펴보고, 저널리즘의 사회적 역할과 중요성에 대해 생각해 본다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"The Power of Exposing the Truth","p":98,"k":["Power","Exposing","Truth","저널리즘","사회적","중요성"],"ig":1},{"t":"Pictures Speak Louder than Words","p":100,"k":["Pictures","Speak","Louder","저널리즘","사회적","중요성"],"ig":1},{"t":"Reports from the Battlefield","p":103,"k":["Reports","Battlefield","저널리즘","사회적","중요성"],"ig":1}]},{"t":"Lesson 6 Be a Good Digital Citizen","p":118,"g":["디지털 시민으로서 준수해야 할 디지털 윤리를 점검하고, 더 나은 디지털 세상을 만들기 위한 방안을 생각해 본다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-02] 다양한 주제에 대한 창의적 문제 해결을 위해 미디어를 활용하여 협업한다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다.","[12미영01-06] 미디어 정보를 융합하고 적절한 도구를 활용하여 콘텐츠를 제작한다.","[12미영01-10] 오류 수정을 위해 디지털 도구를 적절히 활용한다."],"al":"성취기준","c":[{"t":"Teens Speak","p":120,"k":["Teens","Speak","디지털","시민","윤리"],"ig":1},{"t":"Share Smarter and Easier","p":122,"k":["Share","Smarter","Easier","디지털","시민","윤리"],"ig":1},{"t":"A Dance Influencer Taking the World by Storm","p":125,"k":["Dance","Influencer","Taking","디지털","시민","윤리"],"ig":1}]},{"t":"Special Lesson The Power of Media in Politics","p":140,"g":["역사적 사례를 통해 정치 속 미디어의 영향력을 알아보고, 미디어가 정치 분야에서 어떤 역할을 하는지 생각해 본다."],"s":"p","gl":"학습 목표 (핵심 아이디어)","a":["[12미영01-01] 영어 검색 엔진을 활용하여 필요한 정보를 찾아낸다.","[12미영01-03] 미디어 정보에서 핵심어를 추출하여 내용을 요약하거나 재구성한다.","[12미영01-05] 목적이나 대상에 적합한 미디어를 활용하여 의견이나 정보를 공유한다."],"al":"성취기준","k":["Power","Media","Politics","정치","미디어","역사적"]}]},{"id":"eng2","cat":"영어","name":"심화 영어","pub":"NE능률","status":"ok","note":"","units":[{"t":"Unit 1 Symbols & Associations","p":8,"g":["[12심영01-01] 다양한 주제나 기초 학문 분야 주제의 말이나 글의 주요 내용을 파악한다.","[12심영01-04] 말이나 글의 구성 방식을 파악하여 내용의 논리적 관계를 추론한다.","[12심영01-05] 말이나 글로 표현된 어휘, 어구, 문장의 함축적 의미를 맥락에 맞게 추론한다.","[12심영01-07] 우리 문화 및 타 문화의 생활 양식, 사고방식, 의사소통 방식에 관한 말이나 글을 듣거나 읽고 문화의 다양성에 대한 포용적인 태도를 기른다.","[12심영02-01] 사실적 정보를 기술하거나 설명한다.","[12심영02-02] 다양한 장르의 글을 읽고 자신의 감상이나 느낌을 표현한다.","[12심영02-03] 상대방의 의사소통 방식을 고려하여 의견을 조정하며 토의한다.","[12심영02-06] 다양한 매체의 정보를 재구성하여 발표한다."],"s":"p","gl":"성취기준","a":["상징적 표현의 유래에 관한 영상과 자료 보고 대화하기","의사소통 문화와 상징 기호에 대해 듣고 말하기","과학, 역사, 미술 분야의 사과 이야기 읽고 글의 논리적 관계를 추론하며 내용을 이해하기","사과나무를 통해 사회를 풍자한 소설 읽고 글의 구성 방식, 주제 및 세부 내용을 이해하기","접두사, 어근, 병렬구조, 시제(과거, 과거 완료)에 대해 심화 학습하여 문장의 의미를 정확하게 파악하기","자신을 소개하는 글쓰기 & 발표 – 자신의 과거, 현재, 미래를 상징하는 이미지를 이용해 자신을 소개하는 글쓰기","자기평가와 동료평가를 활용하여 글을 수정하고 피드백을 반영한 글로 발표하기","문학의 simile & metaphor 개념을 이해하고 예시 찾기"],"al":"수업 내용","c":[{"t":"Powerful Symbols","p":10,"k":["Powerful","Symbols","글쓰기","상징적","유래"],"ig":1},{"t":"Symbols for Communication","p":12,"k":["Symbols","Communication","글쓰기","상징적","유래"],"ig":1},{"t":"Famous Apples","p":14,"k":["Famous","Apples","글쓰기","상징적","유래"],"ig":1},{"t":"Crazy Apple Trees","p":24,"k":["Crazy","Apple","Trees","글쓰기","상징적","유래"],"ig":1},{"t":"A Personal Introduction Essay","p":34,"k":["Personal","Introduction","Essay","글쓰기","상징적","유래"],"ig":1}]},{"t":"Unit 2 Environment & Ecosystem","p":42,"g":["[12심영01-02] 다양한 장르의 말이나 글에서 화자, 필자, 등장인물 등의 심정이나 의도를 추론한다.","[12심영01-03] 다양한 장르의 말이나 글을 듣거나 읽고 이어질 내용을 예측한다.","[12심영01-05] 말이나 글로 표현된 어휘, 어구, 문장의 함축적 의미를 맥락에 맞게 추론한다.","[12심영01-06] 다양한 매체의 말이나 글에 표현된 의견이나 주장을 비판적으로 평가한다.","[12심영01-08] 적절한 전략을 적용하여 다양한 매체로 표현된 말이나 글을 이해한다.","[12심영02-01] 사실적 정보를 기술하거나 설명한다.","[12심영02-02] 다양한 장르의 글을 읽고 자신의 감상이나 느낌을 표현한다.","[12심영02-04] 듣거나 읽은 내용을 자신의 말이나 글로 요약한다.","[12심영02-06] 다양한 매체의 정보를 재구성하여 발표한다.","[12심영02-07] 글의 내용과 형식을 점검하여 정보 윤리에 맞게 고쳐 쓴다."],"s":"p","gl":"성취기준","a":["환경 문제 인식 확산을 위한 캠페인 영상과 자료를 보고 대화 나누기","환경 보호 활동 참여 및 실천 방안에 대해 듣고 말하기 (의무 표현하기, 동의하기, 바람/소원/요망 표현하기)","생태계 보전의 중요성을 주제로 한 갯지렁이의 변론 읽고 요지를 파악하기","늑대를 통한 생태계 복원 성공 사례 읽고 요지와 세부내용 이해하기","본문 내용에 관한 질문을 만들어 보고 서로 설명하기","동사-명사, 연어(collocation), 분사, 분사구문에 대해 심화 학습하여 문장의 의미를 정확하게 파악하기","학습한 어휘 및 언어 형식을 적절하게 사용하여 말이나 글로 표현하기","지속가능발전목표 (SDGs)를 위한 실행계획 쓰기 & 발표 – 주어진 글의 형식을 고려하여 논리적인 글쓰기 연습하기"],"al":"수업 내용","c":[{"t":"The Human Footprint","p":44,"k":["Human","Footprint","생태계","환경","형식"],"ig":1},{"t":"Be Aware and Get Involved","p":46,"k":["Aware","Get","Involved","생태계","환경","형식"],"ig":1},{"t":"Mr. Lugworm’s Defense","p":48,"k":["Lugworm","Defense","생태계","환경","형식"],"ig":1},{"t":"A Re-Wilding Triumph","p":58,"k":["Re-Wilding","Triumph","생태계","환경","형식"],"ig":1},{"t":"An Action Plan for SDGs","p":70,"k":["Action","Plan","SDGs","생태계","환경","형식"],"ig":1}]},{"t":"Unit 3 Creativity & Innovation","p":78,"g":["[12심영01-01] 다양한 주제나 기초 학문 분야 주제의 말이나 글의 주요 내용을 파악한다.","[12심영01-04] 말이나 글의 구성 방식을 파악하여 내용의 논리적 관계를 추론한다.","[12심영01-06] 다양한 매체의 말이나 글에 표현된 의견이나 주장을 비판적으로 평가한다.","[12심영01-08] 적절한 전략을 적용하여 다양한 매체로 표현된 말이나 글을 이해한다.","[12심영02-01] 사실적 정보를 기술하거나 설명한다.","[12심영02-03] 상대방의 의사소통 방식을 고려하여 의견을 조정하며 토의한다.","[12심영02-05] 말이나 글의 내용을 비교⋅대조한다.","[12심영02-06] 다양한 매체의 정보를 재구성하여 발표한다.","[12심영02-07] 글의 내용과 형식을 점검하여 정보 윤리에 맞게 고쳐 쓴다."],"s":"p","gl":"성취기준","a":["창의, 혁신의 중요성에 관한 영상과 개념 설명 토대로 대화 나누기","창의, 혁신의 사례에 대해 듣고 말하기","첨단 기술 대비 인간의 강점에 관한 글 읽고 논리적 관계 및 의견, 주장 파악하기","첨단 기술과 인간의 창의성이 접목된 사례 읽고 의견 나누기","본문 내용에 관한 질문을 만들어 보고 서로 설명하기","동사-형용사, 유의어/반의어, 관계 부사, 5형식 구문에 대해 심화 학습하여 문장의 의미를 정확하게 파악하기","학습한 어휘 및 언어 형식을 적절하게 사용하여 말이나 글로 표현하기","AI 로봇을 기획하고, 그것을 소개하는 기획안 쓰고 발표하기 – 주어진 양식에 맞추어 글쓰는 연습하기"],"al":"수업 내용","c":[{"t":"Think Outside the Box","p":80,"k":["Think","Outside","Box","혁신","나누기","첨단"],"ig":1},{"t":"What Brings Innovation?","p":82,"k":["Brings","Innovation","혁신","나누기","첨단"],"ig":1},{"t":"The Human Edge","p":84,"k":["Human","Edge","혁신","나누기","첨단"],"ig":1},{"t":"Harnessing Cutting-Edge Technology for Real-World Problem-Solving","p":96,"k":["Harnessing","Cutting-Edge","Technology","혁신","나누기","첨단"],"ig":1},{"t":"A Proposal for a New AI Robot","p":106,"k":["Proposal","New","Robot","혁신","나누기","첨단"],"ig":1}]},{"t":"Unit 4 Insights & Perspectives","p":114,"g":["[12심영01-01] 다양한 주제나 기초 학문 분야 주제의 말이나 글의 주요 내용을 파악한다.","[12심영01-04] 말이나 글의 구성 방식을 파악하여 내용의 논리적 관계를 추론한다.","[12심영01-06] 다양한 매체의 말이나 글에 표현된 의견이나 주장을 비판적으로 평가한다.","[12심영01-07] 우리 문화 및 타 문화의 생활 양식, 사고방식, 의사소통 방식에 관한 말이나 글을 듣거나 읽고 문화의 다양성에 대한 포용적인 태도를 기른다.","[12심영01-08] 적절한 전략을 적용하여 다양한 매체로 표현된 말이나 글을 이해한다.","[12심영02-02] 다양한 장르의 글을 읽고 자신의 감상이나 느낌을 표현한다.","[12심영02-04] 듣거나 읽은 내용을 자신의 말이나 글로 요약한다.","[12심영02-08] 적절한 전략을 적용하여 다양한 언어⋅문화적 배경을 가진 영어 사용자와 공감하며 소통하는 태도를 가진다."],"s":"p","gl":"성취기준","a":["관점 수용에 관한 필요성을 역설하는 영상과 인용문을 기반으로 대화 나누기","프랑스 혁명, 영욱 산업혁명을 사례로 다양한 관점에 관한 의견 듣고 대화하기","’총균쇠: 인간 사회의 운명‘ 읽고 주요 내용 및 저자의 주장 파악하기","’사피엔스: 인류 사회의 운명‘ 읽고 토론하기","본문 내용에 관한 질문을 만들어 보고 서로 설명하기","접두사, 혼동어, 조동사+have+pp, 접속사에 대해 집중 학습하여 문장의 의미를 정확하게 파악하기","학습한 어휘 및 언어 형식을 적절하게 사용하여 말이나 글로 표현하기","책 읽고 독후감 쓰기"],"al":"수업 내용","c":[{"t":"Seeing the World with Different Eyes","p":116,"k":["Seeing","World","Different","관점","운명","형식"],"ig":1},{"t":"Diverse Perspectives on Historical Events","p":118,"k":["Diverse","Perspectives","Historical","관점","운명","형식"],"ig":1},{"t":"Guns, Germs, and Steel: The Fates of Human Societies","p":120,"k":["Guns","Germs","Steel","관점","운명","형식"],"ig":1},{"t":"Sapiens: A Brief History of Humankind","p":132,"k":["Sapiens","Brief","History","관점","운명","형식"],"ig":1},{"t":"A Book Report","p":142,"k":["Book","Report","관점","운명","형식"],"ig":1}]}]},{"id":"eng3","cat":"영어","name":"영어 독해와 작문","pub":"천재교과서","status":"ok","note":"","units":[{"t":"Lesson 1 Happiness: Just beside You","p":18,"g":["행복에 관한 글을 읽고, 행복한 하루를 만들어 가는 나만의 방법에 관해 말할 수 있다.","가면 증후군에 관한 글을 읽고, 스스로가 부족하다고 느낄 때 자신감을 회복 하는 법을 찾아갈 수 있다.","조언을 구하는 이메일을 쓸 수 있다."],"s":"t","c":[{"t":"Reading 1 Can We Live Happily Ever After?","p":18,"g":["행복에 관한 글을 읽고, 행복한 하루를 만들어 가는 나만의 방법에 관해 말할 수 있다."],"s":"t","k":["Happiness","beside","Live","Happily"]},{"t":"Reading 2 Dear Dr. Ko, I Need Your Advice!","p":18,"g":["가면 증후군에 관한 글을 읽고, 스스로가 부족하다고 느낄 때 자신감을 회복 하는 법을 찾아갈 수 있다."],"s":"t","k":["Happiness","beside","Dear","Need","Advice"]}]},{"t":"Lesson 2 The Global Reach of Korea, Today and Yesterday","p":44,"g":["국제적인 고대 국가 신라에 관한 대화문을 읽고, 신라의 우수성과 개방성을 이해할 수 있다.","다수의 한국어 단어가 Oxford 영어 사전에 등재된 사실에 관한 신문 기사를 읽고, 그 배경과 의미를 파악할 수 있다.","육하원칙(5W1H)에 기반하여 신문 기사를 작성할 수 있다."],"s":"t","c":[{"t":"Reading 1 Discovering the Cosmopolitan Kingdom of Silla","p":44,"g":["국제적인 고대 국가 신라에 관한 대화문을 읽고, 신라의 우수성과 개방성을 이해할 수 있다."],"s":"t","k":["Global","Reach","Korea","Today","Yesterday","Discovering"]},{"t":"Reading 2 The Korean Wave Takes the English Dictionary by Storm","p":44,"g":["다수의 한국어 단어가 Oxford 영어 사전에 등재된 사실에 관한 신문 기사를 읽고, 그 배경과 의미를 파악할 수 있다."],"s":"t","k":["Global","Reach","Korea","Today","Yesterday","Korean"]}]},{"t":"Lesson 3 Contemporary Citizenship and Social Responsibility","p":70,"g":["디지털 매체 이해력에 관한 글을 읽고, 디지털 정보를 비판적으로 수용하는 방법을 설명할 수 있다.","유니버설 디자인에 관한 글을 읽고, 그 영향과 의미에 관해 설명할 수 있다.","사회 문제에 관한 논설문을 쓸 수 있다."],"s":"t","c":[{"t":"Reading 1 Digital Media Literacy","p":70,"g":["디지털 매체 이해력에 관한 글을 읽고, 디지털 정보를 비판적으로 수용하는 방법을 설명할 수 있다."],"s":"t","k":["Contemporary","Citizenship","Social","Responsibility","Digital","Media"]},{"t":"Reading 2 Better Together: Universal Design for Everyone","p":70,"g":["유니버설 디자인에 관한 글을 읽고, 그 영향과 의미에 관해 설명할 수 있다."],"s":"t","k":["Contemporary","Citizenship","Social","Responsibility","Better","Together"]}]},{"t":"Lesson 4 Rethinking Creativity","p":96,"g":["단순함을 강조한 여러 예술 작품에 관한 글을 읽고, 복잡한 것을 단순하게 표현 하며 발현되는 창의성에 관해 설명할 수 있다.","일상생활에서 익숙하게 사용되는 물건들에 관한 글을 읽고, 그 물건들의 창의 적인 요소를 설명할 수 있다.","예술 작품을 묘사하는 글을 쓸 수 있다."],"s":"t","c":[{"t":"Reading 1 Less Is More: Creativity in Simplicity","p":96,"g":["단순함을 강조한 여러 예술 작품에 관한 글을 읽고, 복잡한 것을 단순하게 표현 하며 발현되는 창의성에 관해 설명할 수 있다."],"s":"t","k":["Rethinking","Creativity","Less","Simplicity"]},{"t":"Reading 2 “Familiar” Innovations","p":96,"g":["일상생활에서 익숙하게 사용되는 물건들에 관한 글을 읽고, 그 물건들의 창의 적인 요소를 설명할 수 있다."],"s":"t","k":["Rethinking","Creativity","Familiar","Innovations"]}]},{"t":"Lesson 5 The Earth for All","p":122,"g":["탄소중립에 관한 글을 읽고, 탄소중립의 중요성과 이를 위한 실천 방안을 설명 할 수 있다.","환경을 주제로 한 예술 프로젝트에 관한 글을 읽고, 환경 문제에 관한 인식을 높이는 데 이바지한 예술의 역할에 관해 설명할 수 있다.","환경 문제와 그 해결 방안을 설명하는 환경 보고서를 쓸 수 있다."],"s":"t","c":[{"t":"Reading 1 The Differences a 1.5˚C Increase Makes","p":122,"g":["탄소중립에 관한 글을 읽고, 탄소중립의 중요성과 이를 위한 실천 방안을 설명 할 수 있다."],"s":"t","k":["Earth","All","Differences","Increase","Makes"]},{"t":"Reading 2 What Art Can Do for the Environment","p":122,"g":["환경을 주제로 한 예술 프로젝트에 관한 글을 읽고, 환경 문제에 관한 인식을 높이는 데 이바지한 예술의 역할에 관해 설명할 수 있다."],"s":"t","k":["Earth","All","Art","Environment"]}]},{"t":"Lesson 6 Future of Our Lives","p":148,"g":["영화 「Hugo」에 관한 강연록을 읽고, 급격히 발전하는 기술에 대처하는 바람 직한 태도에 관해 설명할 수 있다.","가상의 미래 일기를 읽고, 미래 학교의 모습과 기술의 발전에 관해 설명할 수 있다.","나의 롤 모델에 관한 전기를 쓸 수 있다."],"s":"t","c":[{"t":"Reading 1 Open to Challenges: The Future of the Human Workforce","p":148,"g":["영화 「Hugo」에 관한 강연록을 읽고, 급격히 발전하는 기술에 대처하는 바람 직한 태도에 관해 설명할 수 있다."],"s":"t","k":["Future","Lives","Open","Challenges","Human","Workforce"]},{"t":"Reading 2 A Glimpse into a Future School","p":148,"g":["가상의 미래 일기를 읽고, 미래 학교의 모습과 기술의 발전에 관해 설명할 수 있다."],"s":"t","k":["Future","Lives","Glimpse","School"]}]}]},{"id":"mat1","cat":"수학","name":"미적분Ⅱ","pub":"미래엔","status":"ok","note":"","units":[{"t":"Ⅰ 수열의 극한","p":12,"c":[{"t":"1 수열의 극한","p":12,"c":[{"t":"01 수열의 극한","p":12,"g":["수열의 수렴, 발산의 뜻을 알고, 이를 판정할 수 있다."],"s":"t","k":["수열","수렴","발산"]},{"t":"02 수열의 극한에 대한 성질","p":18,"g":["수열의 극한에 대한 성질을 이해하고, 이를 활용하여 극한값을 구하는 방법을 설명할 수 있다."],"s":"t","k":["수열","성질","극한값"]},{"t":"03 등비수열의 극한","p":22,"g":["등비수열의 수렴, 발산을 판정하고, 수렴하는 경우 그 극한값을 구할 수 있다."],"s":"t","k":["등비수열","수열","수렴","발산","극한값"]}]},{"t":"2 급수","p":32,"c":[{"t":"01 급수","p":32,"g":["급수의 수렴, 발산의 뜻을 알고, 이를 판정할 수 있다."],"s":"t","k":["급수","수렴","발산"]},{"t":"02 등비급수와 그 활용","p":37,"g":["등비급수의 합을 구하고, 이를 활용할 수 있다."],"s":"t","k":["등비급수","급수","수열"]}]}],"i":"이 단원에서는수열과 등비수열의 수렴, 발산을 판정하고, 수열의 극한에 대한 성질을 이용하여 극한값을 구해 본다. 예 서두르지 않고 꼼꼼하게 문제를 풀어 보겠다."},{"t":"Ⅱ 미분법","p":54,"c":[{"t":"1 여러 가지 함수의 미분","p":54,"c":[{"t":"01 지수함수와 로그함수의 극한","p":54,"g":["지수함수와 로그함수의 극한을 구할 수 있다."],"s":"t","k":["지수함수","로그함수","함수","미분","미분법"]},{"t":"02 지수함수와 로그함수의 미분","p":60,"g":["지수함수와 로그함수를 미분할 수 있다."],"s":"t","k":["지수함수","로그함수","미분"]},{"t":"03 삼각함수의 덧셈정리","p":63,"g":["삼각함수의 덧셈정리를 설명하고, 이를 활용할 수 있다."],"s":"t","k":["삼각함수","덧셈정리","함수","미분","미분법"]},{"t":"04 삼각함수의 극한과 미분","p":69,"g":["삼각함수의 극한을 구하고, 사인함수와 코사인함수를 미분할 수 있다."],"s":"t","k":["삼각함수","미분","사인함수","코사인함수"]}]},{"t":"2 여러 가지 미분법","p":80,"c":[{"t":"01 함수의 몫의 미분법","p":80,"g":["함수의 몫을 미분할 수 있다."],"s":"t","k":["함수의 몫","몫의 미분법","미분법","도함수","미분"]},{"t":"02 합성함수의 미분법","p":84,"g":["합성함수를 미분할 수 있다."],"s":"t","k":["합성함수","합성함수의 미분법","미분법","도함수","미분"]},{"t":"03 매개변수로 나타낸 함수의 미분법","p":88,"g":["매개변수로 나타낸 함수를 미분할 수 있다."],"s":"t","k":["매개변수","나타낸","함수","미분법"]},{"t":"04 음함수와 역함수의 미분법","p":92,"g":["음함수와 역함수를 미분할 수 있다."],"s":"t","k":["음함수","역함수","미분법"]}]},{"t":"3 도함수의 활용","p":102,"c":[{"t":"01 접선의 방정식","p":102,"g":["다양한 곡선의 접선의 방정식을 구할 수 있다."],"s":"t","k":["접선","방정식","곡선"]},{"t":"02 함수의 그래프","p":105,"g":["함수의 그래프의 개형을 그릴 수 있다."],"s":"t","k":["함수","그래프","개형"]},{"t":"03 방정식과 부등식에의 활용","p":112,"g":["방정식과 부등식에 대한 문제를 해결할 수 있다."],"s":"t","k":["방정식","부등식","도함수","미분법"]},{"t":"04 속도와 가속도","p":115,"g":["미분을 속도와 가속도에 대한 문제에 활용하고, 그 유용성을 인식할 수 있다."],"s":"t","k":["가속","미분","유용성"]}]}],"i":"이 단원에서는지수함수와 로그함수의 극한과 미분, 삼각함수의 덧셈정리, 삼각함수의 극한과 미분을 알아본다. 예 내용을 충분히 이해하고, 문제를 해결하도록 하겠다."},{"t":"Ⅲ 적분법","p":130,"c":[{"t":"1 여러 가지 적분법","p":130,"c":[{"t":"01 여러 가지 함수의 적분법","p":130,"g":["y=xn (n은 실수), 지수함수, 삼각함수의 부정적분과 정적분을 구할 수 있다."],"s":"t","k":["함수","적분법","실수","지수함수","삼각함수","부정적분"]},{"t":"02 치환적분법","p":136,"g":["치환적분법을 이해하고, 이를 활용할 수 있다."],"s":"t","k":["치환적분법","적분법","부정적분","정적분","적분"]},{"t":"03 부분적분법","p":144,"g":["부분적분법을 이해하고, 이를 활용할 수 있다."],"s":"t","k":["부분적분법","적분법","부정적분","정적분","적분"]}]},{"t":"2 정적분의 활용","p":154,"c":[{"t":"01 정적분과 급수의 합 사이의 관계","p":154,"g":["정적분과 급수의 합 사이의 관계를 탐구하고 이해한다."],"s":"t","k":["정적분","급수","적분법"]},{"t":"02 넓이와 부피","p":159,"g":["곡선으로 둘러싸인 도형의 넓이에 대한 문제를 해결할 수 있다."],"s":"t","k":["부피","곡선","도형"]},{"t":"03 속도와 거리","p":165,"g":["적분을 속도와 거리에 대한 문제에 활용하고, 그 유용성을 인식할 수 있다."],"s":"t","k":["거리","적분","유용성"]}]}],"i":"이 단원에서는여러 가지 함수의 적분법, 치환적분법, 부분적분법을 알아본다. 예 수업에 맞춰 예습과 복습을 철저히 하겠다."}]},{"id":"mat2","cat":"수학","name":"기하","pub":"천재교과서","status":"ok","note":"","units":[{"t":"Ⅰ 이차곡선","p":11,"c":[{"t":"1 포물선","p":10,"c":[{"t":"01 포물선의 방정식","p":11,"k":["포물선","방정식","이차곡선"],"g":["포물선의 뜻을 알고, 포물선을 방정식으로 표현할 수 있다."],"s":"t"},{"t":"02 포물선의 접선의 방정식","p":18,"g":["포물선의 접선의 방정식을 구할 수 있다."],"s":"o","k":["포물선","접선","방정식"]}]},{"t":"2 타원","p":26,"c":[{"t":"01 타원의 방정식","p":27,"k":["타원","방정식","이차곡선"],"g":["타원의 뜻을 알고, 타원을 방정식으로 표현할 수 있다."],"s":"t"},{"t":"02 타원의 접선의 방정식","p":34,"k":["타원","접선","방정식"],"g":["타원의 접선의 방정식을 구할 수 있다."],"s":"t"}]},{"t":"3 쌍곡선","p":42,"c":[{"t":"01 쌍곡선의 방정식","p":43,"k":["쌍곡선","방정식","이차곡선"],"g":["쌍곡선의 뜻을 알고, 쌍곡선을 방정식으로 표현할 수 있다."],"s":"t"},{"t":"02 쌍곡선의 접선의 방정식","p":52,"g":["쌍곡선의 접선의 방정식을 구할 수 있다."],"s":"o","k":["쌍곡선","접선","방정식"]}]}]},{"t":"Ⅱ 공간도형과 공간좌표","p":71,"c":[{"t":"1 공간도형","p":71,"c":[{"t":"01 직선과 평면의 위치 관계","p":71,"k":["직선","평면","위치 관계","공간도형","증명"],"g":["직선과 직선, 직선과 평면, 평면과 평면의 위치 관계에 대한 간단한 증명을 할 수 있다."],"s":"t"},{"t":"02 삼수선 정리","p":78,"g":["삼수선 정리를 이해하고, 이를 활용하여 문제를 해결할 수 있다."],"s":"o","k":["삼수선","정리","공간도형","공간좌표"]},{"t":"03 정사영","p":82,"g":["도형의 정사영의 뜻을 알고, 도형과 정사영의 관계를 탐구할 수 있다."],"s":"o","k":["정사영","도형","공간도형","공간좌표"]}]},{"t":"2 공간좌표","p":91,"c":[{"t":"01 두 점 사이의 거리","p":91,"g":["좌표공간에서 두 점 사이의 거리를 구할 수 있다."],"s":"o","k":["거리","좌표공간","공간좌표","공간도형"]},{"t":"02 선분의 내분","p":96,"g":["좌표공간에서 선분의 내분점의 좌표를 구할 수 있다."],"s":"o","k":["선분","내분","좌표공간","내분점","좌표"]},{"t":"03 구의 방정식","p":100,"g":["구를 방정식으로 표현할 수 있다."],"s":"o","k":["방정식","공간좌표","공간도형"]}]}]},{"t":"Ⅲ 벡터","p":117,"c":[{"t":"1 벡터의 연산","p":116,"c":[{"t":"01 벡터의 뜻","p":117,"g":["벡터의 뜻을 안다."],"s":"o","k":["벡터","벡터의 뜻","벡터의 연산","크기","방향"]},{"t":"02 벡터의 덧셈과 뺄셈","p":120,"g":["벡터의 덧셈, 뺄셈을 할 수 있다."],"s":"o","k":["벡터","덧셈","뺄셈"]},{"t":"03 벡터의 실수배","p":124,"g":["벡터의 실수배를 할 수 있다."],"s":"o","k":["벡터","실수배","연산"]}]},{"t":"2 벡터의 성분과 내적","p":132,"c":[{"t":"01 위치벡터와 벡터의 성분","p":133,"g":["위치벡터의 뜻을 알고, 벡터와 좌표를 대응시켜 표현할 수 있다."],"s":"o","k":["위치벡터","벡터","성분","좌표","대응시켜"]},{"t":"02 벡터의 내적","p":142,"g":["내적의 뜻을 알고, 두 벡터의 내적을 구할 수 있다."],"s":"o","k":["벡터","내적","성분"]}]},{"t":"3 도형의 방정식","p":154,"c":[{"t":"01 직선의 방정식","p":155,"g":["벡터를 이용하여 직선의 방정식을 구할 수 있다."],"s":"o","k":["직선","방정식","벡터"]},{"t":"02 평면의 방정식","p":160,"g":["좌표공간에서 벡터를 이용하여 평면의 방정식을 구할 수 있다."],"s":"o","k":["방정식","좌표공간","벡터"]},{"t":"03 구의 방정식","p":168,"g":["좌표공간에서 벡터를 이용하여 구의 방정식을 구할 수 있다."],"s":"o","k":["방정식","좌표공간","벡터"]}]}]}]},{"id":"mat3","cat":"수학","name":"경제 수학","pub":"천재교육","status":"ok","note":"","units":[{"t":"Ⅰ 수와 경제","p":11,"c":[{"t":"1 수와 생활경제","p":10,"c":[{"t":"01 생활 속 경제지표","p":11,"g":["통계 자료를 활용하여 경제지표의 의미를 이해하고, 경제지표의 변화를 설명할 수 있다."],"s":"o","k":["경제지표","통계","자료","변화"]},{"t":"02 환율","p":19,"g":["환율과 관련된 실생활 문제를 해결할 수 있다."],"s":"o","k":["환율","실생활","생활경제","경제"]},{"t":"03 세금","p":23,"g":["세금과 관련된 실생활 문제를 해결할 수 있다."],"s":"o","k":["세금","실생활","생활경제","경제"]}]},{"t":"2 수열과 금융","p":38,"c":[{"t":"01 이자와 원리합계","p":39,"g":["단리와 복리를 이용하여 이자와 원리합계를 구할 수 있다."],"s":"o","k":["이자","원리합계","단리","복리"]},{"t":"02 현재가치와 할인율","p":49,"g":["단리와 복리를 이용하여 미래에 받을 금액의 현재가치를 구할 수 있다."],"s":"o","k":["현재가치","할인율","단리","복리","미래","금액"]},{"t":"03 연금","p":52,"g":["연금의 뜻을 알고, 연금의 현재가치를 구할 수 있다."],"s":"o","k":["연금","현재가치","수열","금융","경제"]}]}]},{"t":"Ⅱ 함수와 경제","p":69,"c":[{"t":"1 함수와 경제 현상","p":68,"g":["여러 가지 경제 현상을 함수로 나타낼 수 있다."],"s":"o","c":[{"t":"01 생산함수와 비용함수","p":69,"k":["생산함수","비용함수","경제","함수","나타낼"],"ig":1},{"t":"02 수요함수와 공급함수","p":73,"k":["수요함수","공급함수","경제","함수","나타낼"],"ig":1},{"t":"03 효용함수","p":77,"k":["효용함수","경제","함수","나타낼"],"ig":1}]},{"t":"2 함수의 활용","p":86,"c":[{"t":"01 균형가격의 결정","p":87,"g":["수요와 공급의 상호 작용에 의해 균형가격이 결정되는 경제 현상을 설명할 수 있다."],"s":"o","k":["균형가격","결정","수요","공급","상호","작용"]},{"t":"02 균형가격의 변화","p":91,"g":["세금과 소득의 변화가 균형가격에 미치는 영향을 탐구하고 이해한다."],"s":"o","k":["균형가격","변화","세금","소득","미치"]},{"t":"03 부등식의 영역과 활용","p":96,"g":["부등식의 영역의 개념을 이해하고, 이를 활용하여 경제 현상의 문제를 해결할 수 있다."],"s":"o","k":["부등식","영역","개념","경제"]}]}]},{"t":"Ⅲ 행렬과 경제","p":113,"c":[{"t":"1 행렬과 경제 현상","p":112,"c":[{"t":"01 행렬의 연산과 경제 현상","p":113,"g":["여러 가지 경제 현상을 행렬로 나타내고, 연산할 수 있다."],"s":"t","k":["행렬","연산","경제"]}]},{"t":"2 행렬의 활용","p":130,"c":[{"t":"01 역행렬","p":131,"g":["역행렬의 뜻을 알고, 2Ⅹ2 행렬의 역행렬을 구할 수 있다."],"s":"o","k":["역행렬","행렬","경제"]},{"t":"02 행렬의 활용","p":134,"g":["행렬의 연산과 역행렬을 활용하여 경제 현상의 문제를 해결할 수 있다."],"s":"o","k":["행렬","연산","역행렬","경제"]}]}]},{"t":"Ⅳ 미분과 경제","p":151,"c":[{"t":"1 미분과 경제 현상","p":150,"c":[{"t":"01 함수의 극한","p":151,"g":["함수의 극한의 뜻을 안다."],"s":"o","k":["함수","미분","경제"]},{"t":"02 함수의 미분법","p":155,"g":["평균변화율, 미분계수의 의미와 미분의 개념을 이해한다."],"s":"o","k":["함수","미분법","평균변화율","미분계수","미분","개념"]},{"t":"03 경제함수의 미분","p":164,"g":["- 미분할 수 있다."],"s":"o","k":["경제함수","미분","경제"]},{"t":"04 그래프의 개형","p":169,"k":["그래프","개형","미분","경제"],"g":["미분을 이용하여 그래프의 개형을 탐구하고 해석할 수 있다."],"s":"t"}]},{"t":"2 미분의 활용","p":182,"c":[{"t":"01 탄력성","p":183,"g":["미분을 활용하여 탄력성의 의미를 탐구하고 이해한다."],"s":"o","k":["탄력성","미분","경제"]},{"t":"02 경제 현상의 최적화","p":191,"g":["미분을 활용하여 경제 현상의 최적화 문제를 해결할 수 있다."],"s":"o","k":["경제","최적화","미분"]}]}]}]},{"id":"mat4","cat":"수학","name":"실용 통계","pub":"천재교육","status":"ok","note":"","units":[{"t":"Ⅰ 통계와 통계적 문제","p":11,"c":[{"t":"1 통계와 통계적 문제해결","p":10,"c":[{"t":"01 통계와 통계적 방법","p":11,"g":["통계와 통계적 방법의 유용성과 필요성을 인식할 수 있다."],"s":"o","k":["통계","통계적","유용성","필요성"]},{"t":"02 통계적 문제해결","p":15,"g":["통계적 문제해결 과정을 이해하고 각 단계의 역할을 설명할 수 있다."],"s":"o","k":["통계적","문제해결","단계"]}]},{"t":"2 모집단과 표본","p":24,"c":[{"t":"01 모집단과 표본","p":25,"g":["모집단과 표본의 뜻을 안다."],"s":"o","k":["모집단","표본","통계","통계적"]},{"t":"02 표본추출 방법","p":27,"g":["표본추출의 방법을 이해하여 문제 상황에 맞는 방법을 선택할 수 있다."],"s":"t","k":["표본추출","모집단","표본","통계","통계적"]}]}]},{"t":"Ⅱ 자료의 수집과 정리","p":39,"c":[{"t":"1 자료의 종류와 수집","p":38,"c":[{"t":"01 자료의 종류","p":39,"g":["자료의 종류를 알고 설명할 수 있다."],"s":"o","k":["자료","수집","정리"]},{"t":"02 자료의 수집","p":42,"g":["자료의 수집 방법을 이해하고 문제 상황에 맞는 자료 수집 방법을 선택할 수 있다."],"s":"o","k":["자료","수집","정리"]}]},{"t":"2 자료의 표현과 요약","p":52,"c":[{"t":"01 여러 가지 그래프","p":53,"g":["그래프의 종류를 알고 자료의 특성을 나타내는 적절한 그래프를 그릴 수 있다."],"s":"o","k":["그래프","자료","특성"]},{"t":"02 대푯값과 산포도","p":59,"g":["대푯값과 산포도의 종류를 알고 자료의 특성을 나타내는 값으로 요약할 수 있다."],"s":"o","k":["대푯값","산포","자료","특성"]}]}]},{"t":"Ⅲ 자료의 분석","p":75,"c":[{"t":"1 통계적 추정","p":74,"c":[{"t":"01 정규분포와 t분포","p":75,"g":["정규분포와 t분포를 공학 도구를 이용하여 탐구할 수 있다."],"s":"o","k":["정규분포","분포","공학","도구"]},{"t":"02 모평균의 추정","p":82,"g":["실생활에서 공학 도구를 이용하여 모평균을 추정할 수 있다."],"s":"o","k":["모평균","추정","실생활","공학","도구"]},{"t":"03 모비율의 추정","p":87,"g":["실생횔에서 공학 도구를 이용하여 모비율을 추정할 수 있다."],"s":"o","k":["모비율","추정","공학","도구"]}]},{"t":"2 통계적 검정","p":96,"c":[{"t":"01 가설검정의 뜻","p":97,"k":["가설검정","귀무가설","대립가설","통계적 검정","자료"],"g":["가설검정을 이해한다."],"s":"t"},{"t":"02 모평균의 검정","p":103,"g":["실생활에서 공학 도구를 이용하여 모평균의 가설을 검정할 수 있다."],"s":"o","k":["모평균","검정","실생활","공학","도구","가설"]},{"t":"03 모비율의 검정","p":108,"g":["실생활에서 공학 도구를 이용하여 모비율의 가설을 검정할 수 있다."],"s":"t","k":["모비율","검정","실생활","공학","도구","가설"]}]}]},{"t":"Ⅳ 통계적 탐구","p":119,"c":[{"t":"1 통계적 탐구 활동","p":117,"c":[{"t":"01 통계적 탐구 과정의 절차","p":119,"g":["실생활에서 통계적 탐구 과정에 따라 문제를 해결하고 합리적인 의사 결정을 할 수 있다."],"s":"o","k":["통계적","절차","실생활","합리적","의사","결정"]},{"t":"02 통계적 탐구 과정의 성찰","p":124,"g":["통계적 탐구 과정과 그 결과를 비판적으로 성찰할 수 있다."],"s":"t","k":["통계적","성찰","비판적"]}]}]}]},{"id":"soc1","cat":"사회","name":"기후변화와 지속가능한 세계","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 인간과 기후변화","p":12,"c":[{"t":"기후변화의 심각성에 대한 인식","p":12,"g":["기후변화의 의미를 이해하고, 다양한 사례를 통해 기후변화의 심각성을 인식할 수 있다."],"s":"t","c":[{"t":"지구적 차원의 기후변화","p":13,"k":["지구적","차원","기후변화"],"ig":1},{"t":"기후변화의 심각성","p":20,"k":["기후변화","심각성","인식","인간"],"ig":1}]},{"t":"기후변화에 대한 다양한 관점","p":28,"g":["기후변화를 바라보는 다양한 관점을 이해하고, 기후변화에 따른 미래 전망과 대응 방식의 차이에 대해 설명할 수 있다."],"s":"t","c":[{"t":"기후변화를 바라보는 다양한 관점","p":29,"k":["기후변화","관점","미래","전망","대응","방식"],"ig":1},{"t":"기후변화 대응에 대한 다양한 논의","p":32,"k":["기후변화","대응","관점","미래","전망","방식"],"ig":1}]},{"t":"기후변화의 원인","p":38,"g":["기후변화의 자연적 요인과 인간 활동에 따른 영향을 이해하고, 탄소중립 사회를 위한 변화 방향을 제시할 수 있다."],"s":"t","c":[{"t":"자연적 요인과 인간 활동의 영향","p":39,"k":["자연적","요인","인간"],"ig":1},{"t":"탄소중립 사회를 위한 노력","p":44,"k":["탄소중립","노력","기후변화","자연적","요인","인간"],"ig":1}]}]},{"t":"Ⅱ 기후정의와 지역문제","p":56,"c":[{"t":"세계 여러 지역에서 발생하는 기후재난","p":56,"g":["세계 여러 지역에서 발생하고 있는 기후재난의 실태를 파악하고, 이를 둘러싼 쟁점을 다양한 자료를 통해 분석할 수 있다."],"s":"t","c":[{"t":"기후재난의 의미와 실태","p":57,"k":["기후재난","실태","세계","지역","둘러싼","쟁점"],"ig":1},{"t":"기후재난의 영향과 쟁점","p":62,"k":["기후재난","쟁점","세계","지역","실태","둘러싼"],"ig":1}]},{"t":"차별적으로 나타나는 기후변화의 영향","p":70,"g":["기후변화의 영향은 지리적 조건 및 사회적·경제적 조건에 따라 차별적으로 나타난다는 것을 이해하고, 이와 관련된 쟁점과 사례를 조사할 수 있다."],"s":"t","c":[{"t":"지리적 조건에 따른 기후변화의 영향","p":71,"k":["지리적","조건","기후변화"],"ig":1},{"t":"사회·경제적 조건에 따른 기후변화의 영향","p":74,"k":["경제적","조건","기후변화"],"ig":1}]},{"t":"기후정의와 기후변화에 따른 불평등","p":80,"g":["기후정의의 관점에서 기후변화에 따른 불평등 문제를 모색하고, 기후변화에 대한 인간의 책임과 의무에 대해 성찰할 수 있다."],"s":"t","c":[{"t":"기후정의의 필요성","p":81,"k":["기후정","필요성","관점","기후변화","불평등","인간"],"ig":1},{"t":"기후변화에 대한 책임과 의무","p":84,"k":["기후변화","책임","의무"],"ig":1}]}]},{"t":"Ⅲ 지속가능한 세계를 위한 생태전환","p":96,"c":[{"t":"기후변화 대응을 위한 국제 및 시민사회의 협력","p":96,"g":["기후변화 대응을 위한 국제 사회의 협력과 시민사회의 노력 사례를 조사하고, 기후변화를 둘러싼 이해당사자들의 서로 다른 입장과 가치를 비교할 수 있다."],"s":"t","c":[{"t":"국제 사회의 협력","p":97,"k":["국제","협력","기후변화","대응","시민사회","노력"],"ig":1},{"t":"시민사회의 노력","p":102,"k":["시민사회","노력","기후변화","대응","국제","협력"],"ig":1}]},{"t":"기후변화 대응을 위한 국가의 노력","p":108,"g":["기후변화 문제와 관련하여 국가 차원의 대응으로서 정치, 사회, 경제 영역에서의 생태전환을 위한 실천 사례를 조사하고, 이를 분석하고 평가할 수 있다."],"s":"t","c":[{"t":"국가별 기후변화 대응 정책","p":109,"k":["국가별","기후변화","대응","정책"],"ig":1},{"t":"생태전환을 위한 사회·경제적 분야에서의 국가적 노력","p":114,"k":["생태전환","경제적","분야","국가적","노력"],"ig":1}]},{"t":"지역 공동체의 생태전환을 위한 노력","p":124,"g":["지역 공동체가 생태전환을 위해 노력하고 있는 사례를 조사하고, 이를 바탕으로 지속가능한 사회·생태 체계를 탐색할 수 있다."],"s":"t","c":[{"t":"지역 차원의 생태전환 노력","p":125,"k":["지역","차원","생태전환","노력"],"ig":1},{"t":"지속가능한 사회·생태 체계의 탐색","p":130,"k":["생태","체계","탐색"],"ig":1}]},{"t":"적정기술과 순환경제 그리고 정의로운 에너지 전환","p":136,"g":["기후변화에 대응하기 위한 적정기술과 순환경제의 역할의 중요성을 파악하고, 에너지 전환의 중요성에 대한 이해를 바탕으로 지속가능한 세계의 모습을 제안할 수 있다."],"s":"t","c":[{"t":"적정기술과 순환경제","p":137,"k":["적정기술","순환경제","기후변화","중요성","전환","바탕"],"ig":1},{"t":"정의로운 에너지 전환","p":140,"k":["정의로운","전환","기후변화","적정기술","순환경제","중요성"],"ig":1}]}]},{"t":"Ⅳ 공존의 세계와 생태시민","p":152,"c":[{"t":"세계가 함께하는 약속, 지속가능발전목표","p":152,"g":["지속가능발전목표의 의미와 이행에 대한 이해를 바탕으로, 이의 실천과 관련된 지역 사례들을 조사하여 환경적, 경제적, 사회적 측면에서 통합적으로 분석할 수 있다."],"s":"t","c":[{"t":"환경·경제·사회를 통합적으로 고려한 지속가능발전목표","p":153,"k":["환경","경제","통합적","지속가능발전목표"],"ig":1},{"t":"지속가능발전목표 실천을 위한 노력","p":158,"k":["지속가능발전목표","노력","이행","바탕","지역","사례들"],"ig":1}]},{"t":"지구를 위한 작은 시작, 내 일상생활의 변화","p":166,"g":["지속가능한 세계는 우리의 일상생활과 밀접하게 관련되어 있음을 이해하고, 다양한 소비 영역에서 필요한 지속가능한 생활 방식을 탐색하고 실천 방안을 제안할 수 있다."],"s":"t","c":[{"t":"먹거리를 통한 지속가능한 생활","p":167,"k":["먹거리","세계","일상생활","소비","영역","방식"],"ig":1},{"t":"교통과 이동에서의 지속가능한 생활","p":170,"k":["교통","이동","세계","일상생활","소비","영역"],"ig":1},{"t":"주거 문화 변화를 통한 지속가능한 생활","p":174,"k":["주거","문화","변화"],"ig":1}]},{"t":"생태시민이 만들어 가는 공존의 세계","p":180,"g":["생태시민의 덕목을 사례 탐구를 통해 이해하고, 인간 및 비인간이 함께 평화롭게 살아가는 공존의 세계를 위한 실천 방안을 제안할 수 있다."],"s":"t","c":[{"t":"생태시민이 갖추어야 할 덕목","p":181,"k":["생태시민","갖추어야","덕목"],"ig":1},{"t":"인간과 비인간 존재가 함께 만드는 공존의 세계","p":184,"k":["인간","비인간","존재","만드","공존","세계"],"ig":1}]}]}]},{"id":"soc2","cat":"사회","name":"정치","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 시민 생활과 정치","p":8,"c":[{"t":"1 정치와 정치 생활","p":8,"g":["정치의 의미를 이해하고, 정치가 필요한 0 유를 파악할 수 있다.","정치의 영향을 이해하고, 정치에 적극적 으로 참여하려는 태도를 지닐 수 있다."],"s":"o","k":["정치","적극적","참여하려","지닐"]},{"t":"2 민주주의의 이념과 다양한 모델","p":16,"g":["민주주의의 이념을 이해하괴 이를 구체 적인 사례에 적용할 수 있다.","다양한 민주주의 모델을 이해하고, 우리 사회에 적용할 방안을 찾아볼 수 있다."],"s":"o","k":["민주주","이념","모델","구체","적인","찾아볼"]},{"t":"3 민주 정치의 발전과 사상적 배경","p":26,"g":["민주 정치의 발전 과정을 토대로 현대 민주 정치의 특징을 이해할 수 있다.","현대 민주 정치의 사상적 배경을 구체적 인 사례에 적용하여 평가할 수 있다."],"s":"o","k":["민주","정치","발전","사상적","배경","토대"]},{"t":"4 일상생활과 민주주의","p":36,"g":["일상생활에서 민주주의를 실현하기 위 한 다양한 원리를 이해할 수 있다."],"s":"o","k":["일상생활","민주주","원리"]}]},{"t":"Ⅱ 정치과정과 참여","p":50,"c":[{"t":"1 정치과정과 시민의 정치 참여","p":50,"g":["정치과정의 의미를 이해하괴 실제 사례 에 정치과정을 적용할 수 있다.","정치 참여의 필요성을 인식하고, 정치과 정에 참여하려는 태도를 지닐 수 있다."],"s":"o","k":["정치과정","시민","정치","참여","실제","필요성"]},{"t":"2 정당과 정치 참여 방법","p":58,"g":["정당의 의미와 역할을 탐구할 수 있다.","정당, 이익 집단, 시민 단체, 언론을 통한 정치 참여 방법을 비교븐석할 수 있다."],"s":"o","k":["정당","정치","참여","이익","집단","시민"]},{"t":"3 선거와 선거 제도","p":66,"g":["선거의 중요성을 이해하고, 선거에 참여 하려는 태도를 지닐 수 있다.","선거 제도의 다양한 유형을 비교하여 파 악할 수 있다."],"s":"o","k":["선거","중요성","참여","하려","지닐","유형"]},{"t":"4 미디어와 정치 참여","p":78,"g":["유권자이자 피선거권자로서 미디어를 l판적으로 활용히는 태도를 지닐 수 있다."],"s":"o","k":["미디어","정치","참여","유권자이자","피선거권자","판적"]}]},{"t":"Ⅲ 민주 국가의 정부 형태","p":94,"c":[{"t":"1 국가 권력의 형성","p":94,"g":["정치권력과 국가 권력의 의미와 특징을 이해할수 있다.","근대 이후 국가 권력이 형성되는 원리를 파악할 수 있다."],"s":"o","k":["권력","형성","정치권력","이해할수","근대","형성되"]},{"t":"2 정부 형태","p":100,"g":["의원 내각제와 대통령제의 성립 과정과 특징을 비교하여 이해할 수 있다.","우리나라 정부 형태의 특징과 변화 과정 을 헌법을 통해 분석할 수 있다."],"s":"o","k":["정부","형태","의원","내각제","대통령제","성립"]},{"t":"3 우리나라의 국가 기관","p":112,"g":["입법부인 국회의 다양한 역할과 권한을 이해할수 있다.","대통령과 행정부의 다양한 역할과 권한 을 이해할 수 있다."],"s":"o","k":["우리나라","기관","국회","이해할수","대통령","행정부"]},{"t":"4 지방 자치","p":124,"g":["지방 자치에 참여하는 다양한 방법을 알 아보고, 우리나라 지방 자치의 현실과 과제를 탐구할 수 있다."],"s":"o","k":["지방","자치","아보","우리나라","현실","과제"]}]},{"t":"Ⅳ 국제 사회와 정치","p":138,"c":[{"t":"1 국제 사회의 이해","p":138,"g":["국제 사회의 특징을 이해하고, 변화 과 정을 파악할 수 있다.","국제 정치를 바라보는 관점을 비교하여 분석할 수 있다."],"s":"o","k":["국제","변화","정치","관점"]},{"t":"2 국제 문제와 국제 사회의 행위 주체","p":146,"g":["국제 문제의 해결을 위한 국제 사회의 행 위 주처와 국제법의 역할을 분-척할 수 있다."],"s":"o","k":["국제","행위","주체","국제법"]},{"t":"3 우리나라의 국제 관계와 외교","p":156,"g":["우리나라를 둘러싼 국제 관계를 다양한 관점에서 파악할 수 있다.","한반도를 둘러싼 국제 질서를 분석하고, 외교의 본질적 목적을 인식할 수 있다."],"s":"o","k":["우리나라","국제","외교","둘러싼","관점","한반"]},{"t":"4 국제 사회의 갈등과 세계시민","p":164,"g":["국제 사회에서 발생하는 갈등의 양상을 이해하고, 그 원인을 분석할 수 있다.","국제 사회의 갈등을 해결하는 다양한 방 법을 알아보고, 세계시민으로서 갈등을 해결하려는 자세를 함양할 수 있다."],"s":"o","k":["국제","갈등","세계시민","양상","원인","알아보"]}]}]},{"id":"soc3","cat":"사회","name":"한국지리 탐구","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 공간 정보와 지리 탐구","p":8,"c":[{"t":"01 지리 탐구의 시작","p":8,"g":["지리 탐구의 의미를 알고, 일상에서 경험하는 현상들에 지리적 질문을 던질 수 있다.","지리 탐구가 무엇인지 알고, 탐구 계획을 세울 수 있다."],"s":"o","k":["지리","시작","현상들","지리적","질문","던질"]},{"t":"02 지리 탐구의 방법","p":16,"g":["데이터를 수집하는 방법을 설명할 수 있다.","데이터의 성격에 따라 적절한 시각 화 방법을 선택할 수 있다."],"s":"o","k":["지리","데이터","성격","시각"]}]},{"t":"Ⅱ 생활 속 지리 탐구","p":34,"c":[{"t":"01 상품사슬과 나","p":34,"g":["음식 재료가 생산되는 곳의 지리 적 특징이나 생산 과정에 따른 지리적 이슈를 설명할 수 있다.","음식 재료의 유통 구조를 알고 유통 비용을 줄이기 위한 방안을 제안할 수 있다.","윤리적 소비의 의미를 알고, 일상 생활에서 윤리적 소비를 실천할 수 있는 방법을 탐색할 수 있다."],"s":"o","k":["상품사슬","음식","재료","생산되","지리","생산"]},{"t":"02 핫 플레이스와 지역 활성화","p":44,"g":["핫 플레이스의 형성 과정을 설명할 수 있다.","우리 지역의 자원을 활용하여 관광 활성화 방안을 제안할 수 있다."],"s":"o","k":["플레이스","지역","활성화","형성","자원","관광"]},{"t":"03 모빌리티 변화와 공간의 미래","p":54,"g":["모빌리티의 의미를 알고, 4차 산업 혁명에 따른 모빌리티의 변화를 설명할 수 있다.","모빌리티 공유 서비스의 의미와 공유 서비스가 이루어지는 모빌리티 플랫폼에 대해 설명할 수 있다.","모빌리티 변화가 우리 생활에 가져 온 변화와 문제점을 파악하고 그에 대한 대안을 제시할 수 있다."],"s":"o","k":["모빌리티","변화","공간","미래","산업","혁명"]}]},{"t":"Ⅲ 국토의 변화와 균형 발전 탐구","p":70,"c":[{"t":"01 우리나라 인구 변화와 다문화 사회","p":70,"g":["우리나라의 인구구조 변화를 분석 할수 있다.","저출생, 고령화의 원인을 이해하고 해결 방안을 제시할 수 있다.","이해하고 변화하는 사회에 필요한 정책을 제안할 수 있다."],"s":"o","k":["우리나라","인구","변화","다문화","인구구조","할수"]},{"t":"02 지속가능한 농업과 농촌","p":80,"g":["우리나라 농업의 모습을 설명할 수 있다.","우리나라 농촌과 농업의 문제점이 무엇인지 파악할 수 있다."],"s":"o","k":["농업","농촌","우리나라","문제점"]},{"t":"03 산업 구조와 지역의 변화","p":92,"g":["우리나라 산업 구조의 변화가 지역 경제에 미친 영향을 설명할 수 있다.","산업 구조의 변화로 성장하는 지역과 쇠퇴하는 지역의 특징을 설명 할수 있다."],"s":"o","k":["산업","구조","지역","변화","우리나라","경제"]},{"t":"04 국토의 균형 발전","p":102,"g":["수도권 집중과 불균등 발전의 현상을 파악하고 그 원인을 분석할 수 있다.","국토 불균등 발전으로 나타날 수 있는 문제점을 설명할 수 있다."],"s":"o","k":["국토","균형","발전","수도권","집중","불균등"]}]},{"t":"Ⅳ 환경과 지속가능성 탐구","p":118,"c":[{"t":"01 세계유산과 자연경관","p":118,"g":["우리나라 세계 자연유산의 특징을 설명할 수 있다.","우리나라의 자연경관을 추천할 수 있다."],"s":"o","k":["세계유산","자연경관","우리나라","세계","자연유산"]},{"t":"02 환경의 개발과 변화 그리고 보전","p":130,"g":["인간이 자연환경에 주는 영향을 파악하고, 자연환경의 변화 모습을 조사할 수 있다.","환경에 대한 인식 변화와 환경의 지속가능성을 이해하고 환경 복원 방법을 설명할 수 있다."],"s":"o","k":["환경","개발","변화","그리","보전","인간"]},{"t":"03 자연재해의 유형과 경감 대책","p":140,"g":["자연재해의 종류를 알고 발생 요인 에 따라 구분할 수 있다.","우리 지역에서 주로 발생하는 자연 재해를 설명할 수 있다.","자연재해 피해를 줄이려는 국가, 지방 자치 단체, 개인의 노력을 설명할 수 있다."],"s":"o","k":["유형","경감","대책","발생","요인","지역"]},{"t":"04 에너지 소비와 탄소중립","p":150,"g":["우리나라의 에너지 소비 구조를 파악할 수 있다.","우리나라의 전력 생산과 에너지 소 I에 관한 쟁점을 파악할 수 있다.","우리나라의 온실가스 배출 현황을 이해하고, 탄소중립을 달성할 수 있는 에너지 정책을 제안할 수 있다."],"s":"o","k":["소비","탄소중립","우리나라","구조","전력","생산"]}]},{"t":"Ⅴ 동아시아 갈등과 공존 탐구","p":168,"c":[{"t":"01 북한의 지리적 특징과 남북 협력","p":168,"g":["북한의 지리적 특징을 설명할 수 있다.","북한의 당면 과제를 토대로 남북 협력 방안을 제안할 수 있다."],"s":"o","k":["지리적","남북","협력","과제","토대"]},{"t":"02 동아시아의 평화와 공존","p":178,"g":["동아시아의 지리적 범위와 우리나 라의 지정학적 특징을 설명할 수 있다.","동아시아의 평화와 공존이 필요한 이유와 동아시아 지역의 평화를 위한 노력을 설명할 수 있다."],"s":"o","k":["동아시아","평화","공존","지리적","범위","지정학적"]}]}]},{"id":"soc4","cat":"사회","name":"사회문제 탐구","pub":"씨마스","status":"ok","note":"","units":[{"t":"Ⅰ 사회문제의 이해와 탐구","p":12,"c":[{"t":"1 사회문제와 사회문제 탐구 방법","p":12,"c":[{"t":"01 사회문제의 의미와 특징","p":12,"g":["사회문제의 의미를 이해하고 그 특징을 설명할 수 있다."],"s":"t","k":["사회문제","객관적 요소","주관적 요소","역사성","보편성","상대성"]},{"t":"02 사회문제를 바라보는 관점","p":18,"g":["사회문제를 바라보는 다양한 관점을 비교할 수 있다."],"s":"t","k":["기능론","갈등론","상징적 상호 작용론","사회문제","관점"]},{"t":"03 과학적 탐구의 필요성과 절차","p":22,"g":["과학적 탐구의 필요성을 인식하고 연구 방법의 차이를 설명할 수 있다."],"s":"t","k":["과학적 탐구","양적 연구","질적 연구","과학적","필요성","절차"]},{"t":"04 다양한 자료 수집 방법","p":26,"g":["사회문제 탐구를 위한 자료 수집 방법과 그 특징을 설명할 수 있다."],"s":"t","k":["자료 수집 방법","문헌 연구법","질문지법","실험법","참여 관찰법","면접법"]}]},{"t":"2 탐구 방법의 적용과 연구 윤리","p":32,"c":[{"t":"01 자료의 성격에 따른 분석과 해석","p":32,"g":["다양한 자료 수집 방법을 실제 사례에 적용하여 분석·해석 할 수 있다."],"s":"t","k":["자료 수집 방법의 적용 사례","양적 자료 분석","질적 자료 해석","자료","성격","해석"]},{"t":"02 추론을 통한 결론의 도출","p":38,"g":["수집한 자료를 사회문제 탐구 과정에 적용하여 설명할 수 있다."],"s":"t","k":["양적 연구와 질적 연구","가설 검증과 일반화","현상의 해석","추론","결론","도출"]},{"t":"03 탐구에서 발생하는 윤리문제","p":42,"g":["사회문제 탐구 과정에서 요구되는 연구 윤리를 설명할 수 있다."],"s":"t","k":["가치 중립","연구자의 객관적 태도","인간 대상 연구의 위험성","윤리문제","연구","윤리"]},{"t":"04 연구 윤리문제의 해결 방안","p":46,"g":["연구 윤리를 준수하며 사회문제를 탐구하는 태도를 가진다."],"s":"t","k":["연구 윤리문제","연구 대상의 권리","연구 윤리 준수 의무","연구","윤리문제","윤리"]}]}]},{"t":"Ⅱ 일상생활과 사회문제","p":56,"c":[{"t":"1 성 불평등 문제","p":56,"c":[{"t":"01 성 불평등의 의의","p":56,"g":["성, 젠더, 성 인지 감수성의 의미를 설명할 수 있다.","양성평등과 성 불평등의 의미를 비교할 수 있다."],"s":"t","k":["젠더","성 인지 감수성","양성평등","성 불평등","불평등","감수성"]},{"t":"02 성 불평등의 현주소","p":62,"g":["성 불평등 지수와 성 격차 지수를 비교하여 설명할 수 있다.","통계 자료를 통해 경제활동과 정치적 기회에서의 성 불평등 양상을 분석할 수 있다."],"s":"t","k":["성 불평등 지수","성 격차 지수","유리천장 효과","불평등","현주소","지수"]},{"t":"03 성 불평등의 원인","p":66,"g":["가부장제와 유교가 성 불평등에 미친 영향을 설명할 수 있다.","젠더 사회화로 인한 현대 사회의 성 불평등을 분석할 수 있다."],"s":"t","k":["가부장제","유교적 윤리","젠더 사회화","불평등","원인","유교"]},{"t":"04 성 불평등의 해결 방안","p":70,"g":["양성평등 교육의 필요성을 설명할 수 있다.","일·가정 양립 지원 정책의 기능을 탐구하고, 보완책을 제시할 수 있다."],"s":"t","k":["양성평등 교육","일·가족 양립 지원 정책","불평등","양성평등","교육","필요성"]}]},{"t":"2 미디어 이용 과정에서 나타나는 문제","p":78,"c":[{"t":"01 미디어의 의미와 기능","p":78,"g":["미디어의 의미와 변화 과정을 이해한다.","미디어가 수행하는 기능을 설명할 수 있다."],"s":"t","k":["의사소통","미디어의 의미와 변화","미디어의 기능","미디어","기능","변화"]},{"t":"02 청소년의 미디어 이용 실태","p":84,"g":["청소년들의 미디어 이용 실태를 자료 수집 방법을 통해 조사할 수 있다.","청소년들의 미디어 이용 과정에 대해 성찰한다."],"s":"t","k":["청소년 미디어 이용","스마트폰 앱","스마트폰 과의존","청소년","미디어","실태"]},{"t":"03 미디어 이용 과정에서 나타나는 문제들","p":86,"g":["미디어 이용 과정에서 나타나는 문제점들을 이해한다."],"s":"t","k":["허위정보","정보 여과 현상","편견 및 혐오 표현","저작권 침해","미디어","나타"]},{"t":"04 미디어 관련 문제의 원인과 해결 방안","p":94,"g":["미디어와 관련된 문제들의 발생 원인을 설명할 수 있다.","미디어와 관련된 문제들의 해결 방안을 제시할 수 있다."],"s":"t","k":["미디어 광고","확증편향","미디어 리터러시","미디어","원인","문제들"]}]}]},{"t":"Ⅲ 변화하는 세계와 사회문제","p":104,"c":[{"t":"1 저출산·고령화로 인한 사회문제","p":104,"c":[{"t":"01 저출산·고령화 현상","p":104,"g":["출생과 사망의 의의를 설명할 수 있다.","우리나라의 저출산·고령화 현황을 분석할 수 있다."],"s":"t","k":["출생과 사망","합계출산율","조사망률","저출산∙고령화","저출산","고령화"]},{"t":"02 저출산·고령화 현상의 원인","p":108,"g":["저출산 현상의 다양한 원인을 설명할 수 있다.","고령화 현상의 다양한 원인을 설명할 수 있다."],"s":"t","k":["저출산의 원인","고령화의 원인","기대 수명","저출산","고령화","원인"]},{"t":"03 저출산·고령화의 다양한 사회문제","p":112,"g":["저출산·고령 사회에서 나타나는 사회문제의 실태를 파악할 수 있다.","저출산·고령 사회의 사회문제를 자신의 삶과 연관 지어 이해한다."],"s":"t","k":["노동력 부족","지방 소멸","지역 불평등","복지 비용 증가","세대 갈등","저출산"]},{"t":"04 저출산·고령 사회의 대응 방안","p":118,"g":["저출산·고령 사회에 대응하기 위해서는 인식적 차원의 변화가 선행되어야 한다는 점을 알 수 있다."],"s":"t","k":["양성평등","일∙가정 양립","노인 소외","노인에 대한 편견","저출산","고령"]}]},{"t":"2 인공지능의 발전과 사회문제","p":126,"c":[{"t":"01 인공지능의 의미와 특성","p":126,"g":["인공지능의 의미를 이해하고, 그 특성을 설명할 수 있다."],"s":"t","k":["인공지능(AI)","튜링 테스트","인공지능 알고리즘","인공지능 리터러시","인공지능","특성"]},{"t":"02 인공지능의 발전","p":130,"g":["인공지능의 학습 방법을 이해하고, 그 발전 과정을 설명할 수 있다."],"s":"t","k":["머신러닝","딥러닝","생성형 인공지능","인공지능","발전"]},{"t":"03 인공지능의 발전과 사회문제","p":134,"g":["인공지능의 발전에 따라 발생하는 사회문제를 예측할 수 있다."],"s":"t","k":["노동시장의 변화","데이터 편향과 오류","개인정보 유출과 사생활 침해","인공지능","발전","사회문제"]},{"t":"04 인공지능의 발전과 사회문제 대응 방안","p":140,"g":["인공지능 발전에 따른 사회문제의 대응 방안을 제시할 수 있다.","인공지능 관련 사회문제를 해결하기 위한 법ㆍ제도적 기준을 제시할 수 있다."],"s":"t","k":["인공지능 관련 법·제도적 기준","인공지능 관련 윤리적 기준","사회적 수용성","인공지능","발전","사회문제"]}]}]}]},{"id":"his1","cat":"역사","name":"역사로 탐구하는 현대 세계","pub":"해냄에듀","status":"ok","note":"","units":[{"t":"현대 세계와 역사 탐구","p":9,"g":["[12역현01-01] 현대 세계를 전후 체제 형성의 역사를 중심으로 파악한다.","[12역현01-02] 학습자가 생각하는 현대 세계의 과제를 선정·조사하고 그 특징을 분석한다."],"s":"p","gl":"성취기준","c":[{"t":"01 우리 삶의 터전, 현대 세계","p":8,"c":[{"t":"1 스마트폰, 삶과 사회를 바꾸다","p":9,"k":["스마트폰","터전","현대","세계"],"ig":1},{"t":"2 현대 세계를 상징하는 물건들","p":12,"k":["현대","세계","물건들","터전"],"ig":1}]},{"t":"02 현대 세계는 어떻게 등장했을까?","p":14,"c":[{"t":"1 현재가 묻고 과거가 답하다","p":15,"k":["현재","과거","현대","세계","등장했을까"],"ig":1},{"t":"2 다섯 주제로 읽는 현대 세계의 형성","p":18,"k":["다섯","현대","세계","형성"],"ig":1}]},{"t":"03 지구의 미래를 위해, 지금 무엇을 해야 할까?","p":28,"c":[{"t":"1 지구 행성 대토론회, 오늘날의 해결 과제를 찾아라","p":29,"k":["지구","행성","대토론회","오늘날","과제","찾아라"],"ig":1},{"t":"2 현대 세계의 과제, 어떻게 탐구할까?","p":32,"k":["현대","세계","과제","탐구할까"],"ig":1}]}]},{"t":"냉전과 열전","p":41,"c":[{"t":"주제 01 전후 평화를 위한 국제적 노력과 한계","p":40,"g":["[12역현02-01] 제2차 세계 대전 이후 인권·평화를 위한 국제 사회의 노력과 한계를 파악한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 인권과 평화를 위한 국제적 노력과 한계는 무엇이었을까?","p":41,"k":["인권","평화","국제적","전후","세계","대전"],"ig":1},{"t":"2 역사로 탐구하기 새로운 정의와 인권의 기준은 누가, 어떻게 만들었을까?","p":44,"k":["새로운","인권","기준","전후","평화","국제적"],"ig":1},{"t":"3 역사로 생각 키우기 현대 세계의 평화와 인권은 어떠한 위협을 받고 있을까?","p":48,"k":["현대","세계","평화","전후","국제적","대전"],"ig":1}]},{"t":"주제 02 냉전 시기 열전의 전개","p":52,"g":["[12역현02-02] 냉전 시기 열전의 전개 양상을 찾아보고, 전쟁 당사국의 전쟁 경험을 비교한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 냉전 시기 동아시아 열전의 배경과 특징은 무엇일까?","p":53,"k":["냉전","시기","동아시아","열전","전쟁","전개"],"ig":1},{"t":"2 역사로 탐구하기 동아시아 열전은 어떤 피해를 가져왔을까?","p":56,"k":["동아시아","열전","가져왔을까","냉전","시기","전쟁"],"ig":1},{"t":"3 역사로 생각 키우기 냉전 시기 동아시아 열전이 우리에게 남긴 것은 무엇일까?","p":60,"k":["냉전","시기","동아시아","열전","전쟁","전개"],"ig":1}]},{"t":"주제 03 기념 시설로 만나는 역사","p":66,"g":["[12역현02-03] 세계 여러 지역의 전쟁 관련 기념 시설이 제시하는 기억 방식을 조사하여 분석한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 제2차 세계 대전 이후 전쟁과 학살은 어떻게 기억되어 왔을까?","p":67,"k":["세계","대전","전쟁","기념","시설","지역"],"ig":1},{"t":"2 역사로 탐구하기 세계 각국은 국가 폭력을 어떤 방식으로 기억하고 있을까?","p":70,"k":["세계","각국","폭력","기념","시설","지역"],"ig":1},{"t":"3 역사로 생각 키우기 기념 조형물을 둘러싼 갈등은 어떻게 진행되고 있는가?","p":74,"k":["기념","조형물","둘러싼","시설","세계","지역"],"ig":1}]}]},{"t":"성장의 풍요와 생태환경","p":83,"c":[{"t":"주제 04 세계 경제의 성장과 기술 발전","p":82,"g":["[12역현03-01] 세계 경제의 성장과 기술 혁신의 변화 양상을 조사한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 경제 성장과 과학기술 발전은 인류에게 어떤 변화를 주었을까?","p":83,"k":["경제","성장","과학기술","세계","기술","혁신"],"ig":1},{"t":"2 역사로 탐구하기 과학기술 발전은 우리 삶에 긍정적인 영향만을 주었을까?","p":86,"k":["과학기술","발전","긍정적","세계","경제","성장"],"ig":1},{"t":"3 역사로 생각 키우기 대중 소비 사회에서 우리가 얻은 것과 놓친 것은 무엇일까?","p":90,"k":["대중","소비","놓친","세계","경제","성장"],"ig":1}]},{"t":"주제 05 대중 소비 사회와 생태환경 문제","p":95,"g":["[12역현03-02] 대중 소비 사회의 형성과 생태환경의 문제 및 극복 노력을 사례 중심으로 탐구한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 대중 소비 사회에서 생태환경 문제가 발생한 이유는 무엇일까?","p":95,"k":["대중","소비","생태환경","형성","극복","노력"],"ig":1},{"t":"2 역사로 탐구하기 대중 소비 사회와 생태환경 문제는 어떻게 연결될까?","p":98,"k":["대중","소비","생태환경","형성","극복","노력"],"ig":1},{"t":"3 역사로 생각 키우기 지속가능한 발전은 무엇이며 어떻게 가능할까?","p":102,"k":["발전","가능할까","대중","소비","생태환경","형성"],"ig":1}]},{"t":"주제 06 기후변화 협약으로 만나는 역사","p":106,"g":["[12역현03-03] 기후변화와 관련된 협약 및 보고서를 조사하고, 그 의미를 추론한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 기후변화 협약을 위한 국제적 노력은 어떻게 전개되었을까?","p":107,"k":["기후변화","협약","국제적"],"ig":1},{"t":"2 역사로 탐구하기 기후변화 협약을 둘러싼 불편한 진실은 무엇일까?","p":110,"k":["기후변화","협약","둘러싼"],"ig":1},{"t":"3 역사로 생각 키우기 청소년 기후 프로젝트 제안하기","p":114,"k":["청소년","기후","프로젝트","기후변화","협약"],"ig":1}]}]},{"t":"분쟁과 갈등, 화해의 역사","p":123,"c":[{"t":"주제 07 탈냉전 이후의 국제 분쟁과 무력 갈등","p":122,"g":["[12역현04-01] 국제 분쟁 및 무력 갈등의 원인과 전개 양상을 사례 중심으로 파악한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 냉전 체제의 변화는 국제 분쟁과 갈등에 어떤 영향을 미쳤을까?","p":123,"k":["냉전","체제","변화","탈냉전","국제","분쟁"],"ig":1},{"t":"2 역사로 탐구하기 국제 분쟁과 무력 갈등이 지속되는 이유는 무엇일까?","p":126,"k":["국제","분쟁","무력","탈냉전","갈등","원인"],"ig":1},{"t":"3 역사로 생각 키우기 국제 분쟁과 무력 갈등에서 국제기구는 어떤 역할을 해야 할까?","p":130,"k":["국제","분쟁","무력","탈냉전","갈등","원인"],"ig":1}]},{"t":"주제 08 권위주의 체제의 변동과 갈등","p":134,"g":["[12역현04-02] 탈냉전 이후 ‘제3 세계’ 국가의 권위주의 체제 변동에 따른 갈등 양상과 특징을 조사한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 ‘제3 세계’의 권위주의 체제는 어떻게 변화하였나?","p":135,"k":["세계","권위주","체제","변동","탈냉전","갈등"],"ig":1},{"t":"2 역사로 탐구하기 권위주의 체제의 변동 과정에서 지역 분쟁은 왜 계속되었을까?","p":138,"k":["권위주","체제","변동","탈냉전","세계","갈등"],"ig":1},{"t":"3 역사로 생각 키우기 탈냉전 이후 권위주의 체제의 변동은 어떤 갈등을 발생시켰는가?","p":142,"k":["탈냉전","권위주","체제","변동","세계","갈등"],"ig":1}]},{"t":"주제 09 역사 정책으로 만나는 역사","p":146,"g":["[12역현04-03] 국내외 분쟁과 갈등을 해결하기 위한 역사 정책 사례를 탐구한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 ‘과거사 정리’를 위한 역사 정책은 왜, 어떻게 전개되었을까?","p":147,"k":["과거사","정리","정책","국내외","분쟁","갈등"],"ig":1},{"t":"2 역사로 탐구하기 ‘과거사 정리’를 시도하는 과정에서 어떤 어려움에 부딪혔을까?","p":150,"k":["과거사","정리","어려움","정책","국내외","분쟁"],"ig":1},{"t":"3 역사로 생각 키우기 ‘역사 부정’과 ‘트라우마’의 문제, 어떻게 대처할까?","p":154,"k":["부정","트라우마","대처할까","정책","국내외","분쟁"],"ig":1}]}]},{"t":"도전받는 현대 세계","p":163,"c":[{"t":"주제 10 경제의 세계화와 불평등의 심화","p":162,"g":["[12역현05-01] 경제의 세계화 이후 사회·경제적 변화를 국가, 지역, 세계적 차원에서 파악한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 세계화는 어떻게 전개되었는가?","p":163,"k":["세계화","전개되었","경제","불평등","경제적","변화"],"ig":1},{"t":"2 역사로 탐구하기 세계화는 여러 지역 사람들에게 어떤 모습으로 다가갔을까?","p":166,"k":["세계화","지역","사람들","경제","불평등","경제적"],"ig":1},{"t":"3 역사로 생각 키우기 세계화로 인한 위기를 어떻게 이해할까?","p":170,"k":["세계화","위기","이해할까","경제","불평등","경제적"],"ig":1}]},{"t":"주제 11 다문화 사회로의 진전과 갈등","p":174,"g":["[12역현05-02] 다문화 사회의 갈등 문제를 역사적으로 파악하고, 이를 해결하기 위해 노력한 사례를 조사한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 다문화 사회는 어떻게 형성되었고, 어떠한 도전을 받고 있는가?","p":175,"k":["다문화","형성되었","도전","진전","갈등","역사적"],"ig":1},{"t":"2 역사로 탐구하기 세계는 다문화 사회의 차별 논란에 어떻게 대처하고 있을까?","p":178,"k":["세계","다문화","차별","진전","갈등","역사적"],"ig":1},{"t":"3 역사로 생각 키우기 세계는 다문화 사회의 차별 문제 해결을 위해 어떤 노력을 기울여왔을까?","p":182,"k":["세계","다문화","차별","진전","갈등","역사적"],"ig":1}]},{"t":"주제 12 문화 다양성을 위한 국제 규범의 형성","p":186,"g":["[12역현05-03] 문화 다양성 관련 국제 규범의 형성 과정을 살펴보고, 그 의미와 한계를 탐구한다."],"s":"p","gl":"성취기준","c":[{"t":"1 역사 스케치 문화적 권리와 문화 다양성을 위한 노력은 어떻게 전개되었을까?","p":187,"k":["문화적","권리","문화","다양성","국제","규범"],"ig":1},{"t":"2 역사로 탐구하기 문화 다양성을 둘러싼 사회적 논쟁의 사례는 무엇이고 왜 발생하였을까?","p":190,"k":["문화","다양성","둘러싼","국제","규범","형성"],"ig":1},{"t":"3 역사로 생각 키우기 ‘문화 다양성 선언’은 우리에게 어떤 의미가 있을까?","p":194,"k":["문화","다양성","선언","국제","규범","형성"],"ig":1}]}]}]},{"id":"eth1","cat":"윤리","name":"윤리문제 탐구","pub":"미래엔","status":"ok","note":"","units":[{"t":"Ⅰ 윤리문제 탐구의 이해","p":10,"c":[{"t":"1 윤리문제는 무엇이며, 윤리문제 해결에 필요한 기준은 무엇인가?","p":10,"g":["윤리문제의 특징을 사실문제와 비교하여 설명할 수 있다.","윤리문제 해결을 위한 규범적 가치 판단의 다양한 기준을 설명할 수 있다."],"s":"t","k":["윤리문제","기준","사실문제","규범적","가치","판단"]},{"t":"2 윤리문제 탐구란 무엇이며, 윤리문제 탐구 방법에는 어떤 것이 있는가?","p":20,"g":["윤리문제 탐구의 의미와 중요성을 설명할 수 있다.","윤리문제를 탐구하는 다양한 방법을 이해할 수 있다."],"s":"t","k":["윤리문제 탐구","탐구 방법","중요성","윤리문제","탐구의 의미"]}]},{"t":"Ⅱ 시민의 삶과 윤리적 탐구","p":40,"c":[{"t":"1 진정한 행복이란 무엇이며, 윤리적으로 살수록 행복한가?","p":40,"g":["행복의 의미와 행복에 관한 뇌과학적 연구를 이해할 수 있다."],"s":"t","k":["행복","윤리적","뇌과학적","연구"]},{"t":"2 사생활 보호와 공익 사이의 갈등을 어떻게 해결할 것인가?","p":52,"g":["개인선과 공동선의 의미를 이해하고, 사생활 보호와 공익 사이의 갈등이 발생하는 이유를 설명할 수 있다."],"s":"t","k":["사생활","보호","공익","갈등","개인선","공동선"]},{"t":"3 사회적 차별 표현 문제를 어떻게 해결할 것인가?","p":62,"g":["사회적 차별 표현의 의미를 이해하고, 사회적 차별 표현을 바라보는 두 가지 관점을 설명할 수 있다."],"s":"t","k":["사회적","차별","관점"]},{"t":"4 난민 문제를 어떻게 해결할 것인가?","p":74,"g":["난민의 의미와 현황을 파악하고, 난민 문제를 설명할 수 있다."],"s":"t","k":["난민","현황","시민","윤리적"]}]},{"t":"Ⅲ 인공지능 시대의 삶과 윤리적 탐구","p":92,"c":[{"t":"1 메타버스에서 발생하는 윤리문제를 어떻게 해결할 것인가?","p":92,"g":["메타버스의 의미와 특징을 설명할 수 있다."],"s":"t","k":["메타버스","윤리문제","인공지능","시대","윤리적"]},{"t":"2 인공지능의 편향성 문제를 어떻게 해결할 것인가?","p":102,"g":["인공지능의 특징을 이해하고 인공지능 편향성이 발생하는 원인을 설명할 수 있다."],"s":"t","k":["인공지능","편향성","원인"]},{"t":"3 인공지능의 바람직한 활용 방안은 무엇인가?","p":114,"g":["인공지능으로 변화하는 사회 모습을 이해하고 인공지능의 다양한 활용 분야를 설명할 수 있다."],"s":"t","k":["인공지능","분야","시대","윤리적"]}]},{"t":"Ⅳ 생태적 삶과 윤리적 탐구","p":132,"c":[{"t":"1 인간과 동물이 조화롭게 살 수 있는 방안은 무엇인가?","p":132,"g":["동물의 도덕적 지위에 관한 입장과 동물 복지 및 반려동물의 의미를 이해할 수 있다."],"s":"t","k":["인간","동물","도덕적","지위","입장","반려동물"]},{"t":"2 기후 변화에 따른 위기에 어떻게 대처할 것인가?","p":142,"g":["기후 변화의 의미와 특징을 이해하고, 기후 위기의 근본적 원인이 인간에게 있음을 설명할 수 있다."],"s":"t","k":["기후","변화","위기","근본적","원인","인간"]}]},{"t":"Ⅴ 윤리문제 탐구의 적용","p":162,"c":[{"t":"1 진로와 관련된 윤리문제를 어떻게 선정하고 탐구 계획을 수립할 것인가?","p":162,"k":["윤리문제","진로","탐구 주제 선정","탐구 계획서","탐구 실행"],"g":["진로와 관련된 윤리문제를 선정할 수 있다.","진로와 관련된 윤리문제 탐구 계획서를 작성하고 탐구를 실행할 수 있다."],"s":"t"},{"t":"2 탐구 결과를 어떻게 정리하여 발표할 것인가?","p":169,"k":["윤리문제","진로","탐구 보고서","결과 발표","점검"],"g":["진로와 관련된 윤리문제 탐구 결과를 정리하여 보고서로 작성할 수 있다.","진로와 관련된 윤리문제 탐구 결과를 적절한 방법으로 발표할 수 있다."],"s":"t"}]}]},{"id":"eth2","cat":"윤리","name":"인문학과 윤리","pub":"해냄에듀","status":"ok","note":"","units":[{"t":"Ⅰ 성찰 대상으로서의 나","p":10,"c":[{"t":"01 나의 몸과 마음을 어떻게 이해해야 할까?","p":8,"g":["몸과 마음의 관계를 탐구하여 심신의 통합성을 이해할 수 있다.","도덕적 주체로서 자신을 이해하고 존중할 수 있다."],"s":"t","c":[{"t":"1. 몸과 마음은 어떤 관계일까?","p":10,"k":["마음","관계일까","심신","통합성","도덕적","주체"],"ig":1},{"t":"2. 몸과 마음의 통합을 위해 어떤 자세가 필요할까?","p":16,"k":["마음","통합","자세","필요할까"],"ig":1}]},{"t":"02 고통과 쾌락은 어디에서 비롯될까?","p":24,"g":["삶의 주체인 나에 대한 성찰을 바탕으로 고통과 쾌락의 근원 및 양상을 탐구할 수 있다.","고통과 쾌락에 지혜롭게 대처하는 자세를 갖출 수 있다."],"s":"t","c":[{"t":"1. 삶의 주체로서 나는 어떻게 살아가야 할까?","p":26,"k":["주체","살아가야","할까"],"ig":1},{"t":"2. 고통과 쾌락을 어떤 자세로 대해야 할까?","p":32,"k":["고통","쾌락","자세","대해야","할까"],"ig":1}]}]},{"t":"Ⅱ 타인과 관계 맺기","p":44,"c":[{"t":"01 ‘관계 속의 나’로 살아간다는 말의 의미는 무엇일까?","p":42,"g":["다양한 관계 속에서 상호 의존적인 자신의 삶을 성찰할 수 있다.","도덕적 주체로서 타인들과 올바른 관계 맺기를 실천할 수 있다."],"s":"t","c":[{"t":"1. 올바른 관계 맺기는 어떻게 해야 할까?","p":44,"k":["올바른","맺기","해야","할까"],"ig":1},{"t":"2. 인간의 상호성을 만끽하는 삶을 어떻게 실천할까?","p":51,"k":["인간","상호성","실천할까"],"ig":1}]},{"t":"02 진정한 우정과 참된 사랑에는 어떤 노력이 필요할까?","p":58,"g":["진정한 우정과 참된 사랑의 의미를 탐구할 수 있다.","행복한 삶의 기반인 진정한 우정과 참된 사랑의 관계를 형성하기 위해 노력할 수 있다."],"s":"t","c":[{"t":"1. 의미 있는 타자로서의 친구란 무엇일까?","p":60,"k":["타자","친구","무엇일까"],"ig":1},{"t":"2. 사랑과 배려의 삶을 어떻게 실천할 수 있을까?","p":67,"k":["사랑","배려","있을까"],"ig":1}]}]},{"t":"Ⅲ 자유와 평등","p":78,"c":[{"t":"01 우리는 자유롭고 평등한 존재일까?","p":76,"g":["동서양에서 바라보는 자유·평등의 의미와 그 근거를 말할 수 있다.","자유롭고 평등한 사람으로서, 책임 있는 삶의 자세를 추구할 수 있다."],"s":"t","c":[{"t":"1. 우리는 왜 자유와 평등을 추구하는가?","p":78,"k":["자유","평등","동서양","근거","자유롭","사람"],"ig":1},{"t":"2. 자유와 평등을 어떻게 구현할 것인가?","p":84,"k":["자유","평등","동서양","근거","자유롭","사람"],"ig":1}]},{"t":"02 능력에 따른 불평등은 정당한 것일까?","p":92,"g":["불평등 발생의 원인 및 실질적 기회균등의 구현 조건을 말할 수 있다.","자유와 평등이 실질적으로 보장되는 정의의 원칙을 제시할 수 있다."],"s":"t","c":[{"t":"1. 능력에 따른 분배는 정의로운가?","p":94,"k":["능력","분배","정의로운"],"ig":1},{"t":"2. 자유롭고 평등한 삶을 위한 정의의 원칙은 무엇인가?","p":100,"k":["자유롭","원칙","불평등","발생","원인","실질적"],"ig":1}]}]},{"t":"Ⅳ 다양성과 포용성","p":112,"c":[{"t":"01 서로 다른 의견을 어떻게 포용할 수 있을까?","p":110,"g":["서로 다른 의견들이 발생하고 충돌하는 양상과 이유를 파악할 수 있다.","민주적인 방식으로 다양한 의견을 포용하는 방법과 절차를 모색하여 실천할 수 있다."],"s":"t","c":[{"t":"1. 왜 서로 다른 의견이 발생하고 충돌하는 것일까?","p":112,"k":["의견","것일까","의견들","양상","민주적","방식"],"ig":1},{"t":"2. 다양한 의견들을 어떻게 포용할 수 있을까?","p":117,"k":["의견들","있을까","양상","민주적","방식","의견"],"ig":1}]},{"t":"02 가상 세계와 현실 세계의 구분은 가능할까?","p":126,"g":["가상 세계와 현실 세계의 상호 작용에 대해 설명할 수 있다.","가상 세계에서도 자신과 타인을 존중하는 자세를 갖출 수 있다."],"s":"t","c":[{"t":"1. 가상 세계와 현실 세계의 상호 작용은 어떻게 이루어질까?","p":128,"k":["가상","세계","현실","상호","작용","이루어질까"],"ig":1},{"t":"2. 가상 세계에서는 어떤 태도를 지녀야 할까?","p":135,"k":["가상","세계","지녀야","할까"],"ig":1}]}]},{"t":"Ⅴ 공존과 지속 가능성","p":146,"c":[{"t":"01 삶의 방식으로서 소유와 존재란 무엇일까?","p":144,"g":["삶의 방식으로서 소유와 존재의 의미를 이해하여 바람직한 삶의 자세를 모색할 수 있다.","나와 타인의 이익을 조화롭게 추구하는 삶의 태도를 함양할 수 있다."],"s":"t","c":[{"t":"1. 직업 생활에서 어떻게 자아실현을 할 것인가?","p":146,"k":["직업","자아실현","방식","소유","존재","자세"],"ig":1},{"t":"2. 어떻게 나와 타인의 조화로운 이익을 추구할 것인가?","p":152,"k":["타인","조화로운","이익"],"ig":1}]},{"t":"02 인간과 자연이 어떻게 상생할 수 있을까?","p":160,"g":["현대의 기후 위기 문제를 비판적으로 인식할 수 있다.","인간과 자연에 대한 상생의 원칙들을 일상에서 실천할 수 있다."],"s":"t","c":[{"t":"1. 기후 위기 극복과 지속 가능한 삶을 위해 무엇을 해야 할까?","p":162,"k":["기후","위기","극복","지속","해야","할까"],"ig":1},{"t":"2. 실천 가능한 상생의 원칙은 무엇일까?","p":168,"k":["상생","원칙","무엇일까"],"ig":1}]}]},{"t":"Ⅵ 삶의 의미에 대한 물음","p":180,"c":[{"t":"01 종교는 우리 삶에 윤리적 기준을 제시할 수 있을까?","p":178,"g":["\u0001인간의 불완전성에 대한 성찰을 통해 현대 사회에서 종교의 역할과 가치를 탐구할 수 있다.","현대 사회를 살아가는 인간으로서 종교에 대한 바람직한 관점과 태도를 정립할 수 있다."],"s":"t","c":[{"t":"1. 불안한 현대 사회와 불완전한 인간을 위해 종교는 무엇을 할 수 있을까?","p":180,"k":["현대","인간","종교","있을까"],"ig":1},{"t":"2. 종교와 윤리는 어떤 관계가 있을까?","p":186,"k":["종교","윤리","있을까"],"ig":1}]},{"t":"02 유한한 인생에서 나는 어떤 삶을 살 수 있을까?","p":194,"g":["\u0001삶의 유한성에 대한 자각이 삶의 과정에서 중요함을 인식할 수 있다.","도덕적 주체로서 삶의 의미를 찾는 과정과 방법을 탐구할 수 있다."],"s":"t","c":[{"t":"1. 인생이 유한함을 자각한다는 것은?","p":196,"k":["인생","유한성","자각","도덕적","주체"],"ig":1},{"t":"2. 삶의 의미를 찾는 과정과 방법은 무엇일까?","p":202,"k":["무엇일까","유한성","자각","도덕적","주체"],"ig":1}]}]}]},{"id":"sci1","cat":"과학","name":"세포와 물질대사","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 세포","p":11,"c":[{"t":"01 생물체의 구성 물질","p":11,"g":["탄수화물과 지질의 종류 및 주요 기능을 이해하고, 생물체에 들어 있는 탄수화물과 지질을 관찰할 수 있다.","단백질과 핵산의 기본 구조를 이해하고, 세포에서의 주요 기능을 조사하여 설명할 수 있다."],"s":"t","k":["생물체","구성","물질","탄수화물","지질","단백질"]},{"t":"02 세포의 구조와 기능","p":18,"g":["동물 세포와 식물 세포를 구성하는 세포소기관의 구조와 기능을 설명할 수 있다.","세포소기관들의 유기적 관계를 추론하여 협력적으로 소통할 수 있다.","원핵세포와 진핵세포의 공통점과 차이점을 설명할 수 있다."],"s":"t","k":["세포","구조","기능","연구","세포소기관","동물"]},{"t":"03 세포막을 통한 물질 이동","p":36,"g":["세포막의 구조와 특성을 설명할 수 있다.","세포막을 통한 물질 수송 과정을 추론할 수 있다."],"s":"t","k":["세포막","물질","이동","구조","특성","수송"]}]},{"t":"Ⅱ 물질대사와 에너지","p":57,"c":[{"t":"01 세포의 물질대사와 에너지","p":57,"g":["물질대사는 생명체에서 생명을 유지하기 위해 일어나는 화학 반응임을 이해하고, 에너지의 출입이 동반됨을 추론할 수 있다.","생명활동에 필요한 에너지를 공급하는 과정에서 광합성과 세포호흡, ATP의 역할을 설명할 수 있다."],"s":"t","k":["세포","물질대사","생명활동","공급","에너지대사","균형"]},{"t":"02 효소","p":66,"g":["효소의 특성과 종류를 이해하고 효소의 활성에 영향을 미치는 요인에 대한 실험을 설계하여 수행할 수 있다.","생명체 내에서 일어나는 효소 작용의 중요성에 대해 협력적으로 소통할 수 있다.","효소가 우리 생활이나 산업에 다양하게 이용되는 사례를 조사하여 발표할 수 있다."],"s":"t","k":["효소","특성","구성","활성","미치","요인"]}]},{"t":"Ⅲ 세포호흡과 광합성","p":87,"c":[{"t":"01 세포호흡","p":87,"g":["마이토콘드리아의 구조를 이해하고, 생명체 내에서의 마이토콘드리아의 기능을 추론할 수 있다.","세포호흡 과정의 단계별 특징을 다양한 매체를 활용하여 협력적으로 소통할 수 있다.","세포호흡 과정에서의 인산화 과정을 기질수준인산화와 산화적 인산화 과정으로 구분할 수 있다."],"s":"t","k":["세포호흡","마이토콘드리아","구조","기능","에너지효율","생명체"]},{"t":"02 발효","p":96,"g":["산소호흡과 발효의 공통점과 차이점을 설명할 수 있다.","실생활에서 발효를 이용한 사례를 계획을 세워 조사할 수 있다."],"s":"t","k":["발효","산소호흡","공통점","차이점","실생활","계획"]},{"t":"03 광합성","p":102,"g":["엽록체의 구조를 이해하고 기능과 관련지어 설명할 수 있다.","광합성의 명반응과 탄소고정반응의 특징을 이해하고, 두 반응의 상호 관계를 추론할 수 있다.","광합성과 세포호흡의 전자전달계의 공통점과 차이점을 다양한 매체를 활용하여 설명할 수 있다.","광합성 관련 과학사적 연구 결과를 조사하여 시각화 자료를 창의적으로 제작하여 협력적으로 소통할 수 있다."],"s":"t","k":["광합성","세포호흡","엽록체","구조","기능","관련지어"]}]}]},{"id":"sci2","cat":"과학","name":"역학과 에너지","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 시공간과 운동","p":12,"c":[{"t":"01 물체의 운동","p":12,"g":["물체에 작용하는 여러 가지 힘의 합력을 구하여 물체의 운동을 정량적으로 예측할 수 있다."],"s":"u","k":["물체","운동","합력","정량적"]},{"t":"02 포물선 운동","p":18,"g":["뉴턴 운동 법칙을 이용하여 물체의 포물선 운동을 정량적으로 설명하고, 포물선 운동에서의 역학적 에너지를 구할 수 있다."],"s":"u","k":["포물선","운동","뉴턴","법칙","물체","정량적"]},{"t":"03 방향이 변하는 운동","p":22,"g":["물체에 작용하는 힘의 방향에 따라 물체의 운동 방향이 변할 수 있음을 원운동 등 다양한 예를 들어 설명할 수 있다."],"s":"u","k":["방향","운동","물체","원운동","들어"]},{"t":"04 케플러 법칙과 중력","p":26,"g":["케플러 법칙으로부터 중력의 존재가 밝혀지는 과학사적 배경을 이해하고, 중력을 이용하여 인공위성과 행성의 운동을 분석하고 설명할 수 있다."],"s":"u","k":["케플러","법칙","중력","존재","과학사적","배경"]},{"t":"05 탈출 속도","p":32,"g":["역학적 에너지 보존을 이용하여 행성에 따라 탈출 속도가 다름을 이해하고, 운동량 보존을 이용하여 우주선이 발사되어 궤도에 오르는 원리를 설명할 수 있다."],"s":"u","k":["탈출","역학적","보존","행성","다름","운동량"]},{"t":"06 일반 상대성 이론","p":36,"g":["등가 원리와 시공간의 휘어짐으로 인해 블랙홀과 중력 시간 지연이 나타남을 이해하고, 일반 상대론에 흥미를 느낄 수 있다."],"s":"u","k":["일반","상대성","이론","원리","시공간","휘어짐"]}]},{"t":"Ⅱ 열과 에너지","p":52,"c":[{"t":"01 단열과 열팽창","p":52,"g":["건축을 포함한 다양한 열에너지 관련 기술에 단열, 열팽창 등이 활용된 예를 조사함으로써 과학의 유용성에 대한 가치를 인식할 수 있다."],"s":"u","k":["단열","열팽창","건축","기술","과학","유용성"]},{"t":"02 이상 기체 법칙","p":58,"g":["열에 의한 물질의 상태 변화를 이해하고, 이상 기체의 온도, 압력, 부피의 관계를 설명할 수 있다."],"s":"u","k":["기체","법칙","물질","상태","변화","압력"]},{"t":"03 열역학 제1법칙","p":64,"g":["계에 가해진 열이 계의 내부 에너지를 변화시키거나 외부에 일을 할 수 있음을 이해하고, 일상생활 속의 예를 찾음으로써 흥미를 느낄 수 있다."],"s":"u","k":["열역학","법칙","가해진","내부","변화시키거","외부"]},{"t":"04 열기관","p":68,"g":["다양한 열기관에서의 순환 과정과 열효율을 설명하고, 열기관의 개발과 활용이 인류 공동체에 미친 영향을 산업 발전과 환경 측면에서 평가할 수 있다."],"s":"u","k":["열기관","순환","열효율","개발","인류","공동체"]},{"t":"05 열역학 제2법칙","p":72,"g":["열의 이동, 기체의 확산과 같은 비가역 현상을엔트로피를 이용하여 설명할 수 있다."],"s":"u","k":["열역학","법칙","이동","기체","확산","비가역"]}]},{"t":"Ⅲ 탄성파와 소리","p":88,"c":[{"t":"01 단진동","p":88,"g":["용수철 진자로 단진동을 이해하고, 가속도와 변위 사이의 관계를 설명할 수 있다."],"s":"u","k":["단진동","용수철","진자","가속","변위"]},{"t":"02 탄성파","p":92,"g":["탄성파의 진행, 투과, 반사를 이해하고, 탄성파가 활용되는 예를 찾음으로써 과학의 유용성을 인식할 수 있다."],"s":"u","k":["탄성파","진행","반사","활용되","과학","유용성"]},{"t":"03 도플러 효과","p":98,"g":["도플러 효과를 이해하고 물체의 속도 측정 등다양한 장치에 이용됨을 설명할 수 있다."],"s":"u","k":["도플러","물체","측정","장치"]},{"t":"04 음파의 간섭","p":104,"g":["음향 장치 또는 실내외 공간에서의 소음 제어에 음파의 간섭이 활용됨을 이해하고, 실생활에 사용되는 사례를 조사할 수 있다."],"s":"u","k":["음파","간섭","음향","장치","실내외","공간"]},{"t":"05 정상파","p":108,"g":["현악기, 관악기 등에서 소리를 내는 원리를정상파를 이용하여 설명할 수 있다."],"s":"u","k":["정상파","현악기","관악기","소리","원리를정상파"]}]}]},{"id":"sci3","cat":"과학","name":"융합과학 탐구","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 융합과학 탐구의 이해","p":12,"c":[{"t":"01 융합과학의 역할과 유용성","p":12,"g":["과학이 인류 사회의 문제해결에 기여했음을 이해하고 설명할 수 있다.","융합적 탐구의 유용성을 인식하고 표현할 수 있다."],"s":"t","k":["융합과학","유용성","과학","인류","문제해결","기여했음"]},{"t":"02 다양한 탐구 과정의 특성","p":20,"g":["예술에서의 창작이나 사회과학적 탐구 과정을 설명할 수 있다.","예술에서의 창작, 사회과학적 탐구 과정과 과학적 탐구 과정과의 공통점과 차이점을 비교하여 설명할 수 있다."],"s":"t","k":["특성","예술","창작","사회과학적","과학적","공통점"]},{"t":"03 데이터의 이해와 활용","p":28,"g":["과학적 탐구 과정에서 사용되는 다양한 데이터의 종류를 설명할 수 있다.","지식 창출 과정에서 데이터의 가치와 중요성을 인식하고 표현할 수 있다."],"s":"t","k":["데이터","과학적","사용되","지식","창출","가치"]},{"t":"04 디지털 탐구 도구의 이해와 활용","p":36,"g":["과학적 탐구 과정에서 디지털 탐구 도구와 기술 활용의 의의를 평가할 수 있다."],"s":"t","k":["디지털","도구","과학적","기술"]}]},{"t":"Ⅱ 융합과학 탐구의 과정","p":56,"c":[{"t":"01 융합적 탐구 문제 발견","p":56,"g":["관심 있는 데이터를 가공하여 융합적 탐구 문제를 만들 수 있다."],"s":"t","k":["융합적","발견","관심","데이터","만들"]},{"t":"02 융합적 탐구 문제해결을 위한 방법 설계","p":64,"g":["융합적 탐구 문제해결을 위한 가설이나 모형을 고안할 수 있다.","문제를 해결할 수 있는 방법이나 절차를 설명할 수 있다."],"s":"t","k":["융합적","문제해결","설계","가설","모형","절차"]},{"t":"03 디지털 탐구 도구를 활용한 데이터 수집","p":72,"g":["디지털 탐구 도구를 포함한 다양한 도구를 활용하여 데이터를 수집할 수 있다.","디지털 탐구 도구를 활용하여 수집한 데이터의 타당성과 신뢰성을 평가할 수 있다."],"s":"t","k":["디지털","도구","데이터","수집","공유","전송"]},{"t":"04 데이터의 시각화","p":80,"g":["표, 막대그래프, 히스토그램, 분산형 그래프 등 다양한 시각 자료의 특성을 설명할 수 있다.","공개 데이터셋을 활용하여 데이터를 수집하고 시각화할 수 있다."],"s":"t","k":["데이터","시각화","막대그래프","히스토그램","분산형","그래프"]},{"t":"05 가설과 모형의 검증","p":88,"g":["가설이나 모형을 과학적으로 검증하고 평가할 수 있다.","평균과 표준편차를 이용하여 데이터를 변환하고 가설을 검증하는 데 활용할 수 있다."],"s":"t","k":["가설","모형","검증","과학적","평균","표준편차"]},{"t":"06 결론 도출과 평가","p":96,"g":["실험 과정을 합리적으로 분석하여 논리적으로 결과를 분석할 수 있다.","결과 분석 내용을 바탕으로 연구의 결론을 논리적으로 도출할 수 있다."],"s":"t","k":["결론","도출","실험","합리적","논리적","바탕"]},{"t":"07 과학적 의사소통","p":104,"g":["다양한 표현 방법을 활용하여 융합적 탐구의 과정을 효과적으로 발표할 수 있다.","융합적 탐구 문제, 과정, 결과, 결론 등을 토론할 수 있다."],"s":"t","k":["과학적","의사소통","융합적","효과적","결론"]}]},{"t":"Ⅲ 융합과학 탐구의 전망","p":124,"c":[{"t":"01 미래 사회와 융합과학기술","p":124,"g":["미래 사회의 과학기술 변화와 발전을 설명할 수 있다.","미래 사회에 등장할 새로운 융합과학기술을 설명할 수 있다."],"s":"t","k":["미래","융합과학기술","과학기술","변화","발전","새로운"]},{"t":"02 융합과학기술과 사회적 난제 해결","p":130,"g":["오늘날 인류가 겪고 있는 사회적 난제를 설명할 수 있다.","융합과학기술을 활용한 사회적 문제해결 방안을 토론할 수 있다."],"s":"t","k":["융합과학기술","사회적","난제","오늘날","인류","문제해결"]},{"t":"03 융합과학 탐구와 윤리","p":138,"g":["융합과학 탐구 과정에서 준수해야 할 윤리를 설명할 수 있다.","과학기술의 발달에 따라 발생할 수 있는 윤리적 쟁점을 토론할 수 있다."],"s":"t","k":["융합과학","윤리","준수해야","과학기술","발달","윤리적"]},{"t":"04 사회 문제와 시민참여","p":148,"g":["사회 문제를 해결하는 과정에 시민들이 참여하는 방법을 설명할 수 있다.","시민 참여가 융합과학 기술을 활용한 문제해결에 도움을 준 사례를 제시할 수 있다."],"s":"t","k":["시민참여","시민들","시민","참여","융합과학","기술"]}]}]},{"id":"sci4","cat":"과학","name":"전자기와 양자","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 전자기적 상호작용","p":12,"c":[{"t":"01 전기장","p":12,"g":["전하 주위의 전기장을 정량적으로 구하고, 전기력선과 등전위면으로부터 전기장의 세기와 방향을 추리할 수 있다."],"s":"u","k":["전기장","주위","정량적","전기력선","세기","방향"]},{"t":"02 정전기 유도와 유전 분극","p":16,"g":["정전기 유도와 유전 분극을 설명하고, 일상생활에서 적용되는 예를 찾을 수 있다."],"s":"u","k":["정전기","유전","분극","일상생활","적용되"]},{"t":"03 전류에 의한 자기장","p":20,"g":["자기력선을 이용하여 전류가 흐르는 도선 주위의 자기장의 세기와 방향을 추리할 수 있다."],"s":"u","k":["전류","자기장","자기력선","흐르","도선","주위"]},{"t":"04 로런츠 힘","p":24,"g":["로런츠 힘이 발생하는 조건을 알고, 로런츠 힘과 관련된 현상과 기술을 설명할 수 있다."],"s":"u","k":["로런츠","조건","기술"]},{"t":"05 전자기 유도","p":28,"g":["자기선속의 변화로 전자기 유도를 이해하고, 변압기, 인덕터 등 전자기 유도의 활용 기술을 설명할 수 있다."],"s":"u","k":["전자기","자기선속","변화","변압기","인덕터","기술"]},{"t":"06 저항, 축전기, 인덕터","p":34,"g":["저항, 축전기, 인덕터를 활용하는 장치를 찾아 에너지 관점에서 정성적으로 설명할 수 있다."],"s":"u","k":["저항","축전기","인덕터","장치","찾아","관점"]},{"t":"07 현대 문명과 반도체","p":38,"g":["다이오드, 트랜지스터 등 반도체 소자를 활용하는 전자 회로를 분석하고, 현대 문명에서 반도체의 중요성을 인식할 수 있다."],"s":"u","k":["현대","문명","반도체","다이오드","트랜지스터","소자"]}]},{"t":"Ⅱ 빛과 정보 통신","p":56,"c":[{"t":"01 간섭과 회절","p":56,"g":["빛의 간섭과 회절을 알고, 홀로그램 등 현대의 정밀 기술에 활용되는 예를 찾을 수 있다."],"s":"u","k":["간섭","회절","홀로그램","현대","정밀","기술"]},{"t":"02 광학 기기의 원리","p":62,"g":["렌즈와 거울을 이용한 광학 기기의 원리와 수차를 설명할 수 있다."],"s":"u","k":["광학","기기","원리","렌즈","거울","수차"]},{"t":"03 편광","p":66,"g":["편광의 원리를 이해하고, 이를 활용한 디지털 정보 기술의 사례를 조사할 수 있다."],"s":"u","k":["편광","원리","디지털","정보","기술"]},{"t":"04 광전 효과","p":72,"g":["광전 효과에서 빛과 물질이 상호작용하는 방식을 알고, 디지털 영상 정보, 광센서, 태양 전지 등 광전 효과와 관련된 다양한 기술을 조사할 수 있다."],"s":"u","k":["광전","물질","방식","디지털","영상","정보"]},{"t":"05 레이저","p":76,"g":["레이저의 특징과 빛이 증폭되는 원리를 알고, 레이저가 디지털 광통신 등 여러 영역에서 활용됨을 조사하여 현대 문명에서 레이저의 중요성을 인식할 수 있다."],"s":"u","k":["레이저","증폭되","원리","디지털","광통신","영역"]}]},{"t":"Ⅲ 양자와 미시 세계","p":92,"c":[{"t":"01 입자-파동 이중성","p":92,"g":["전자의 이중 슬릿 실험으로 입자 - 파동 이중성을 확인하고, 단일 양자의 분포에 대한 실험 결과를 확률 파동의 간섭을 토대로 해석할 수 있다."],"s":"u","k":["입자","파동","이중성","전자","이중","슬릿"]},{"t":"02 양자 기술","p":98,"g":["중첩과 측정으로 확률적 상태 변화를 이해하고, 이를 이용한 양자 컴퓨터, 양자 암호 통신 등의 양자 기술이 일상생활과 미래 사회에 미칠 영향을 인식할 수 있다."],"s":"u","k":["양자","기술","중첩","측정","확률적","상태"]},{"t":"03 터널 효과","p":102,"g":["터널 효과를 설명하고, 관련된 현상과 기술을 조사하여 발표할 수 있다."],"s":"u","k":["터널","기술","양자","미시","세계"]},{"t":"04 불확정성 원리와 현대의 원자 모형","p":106,"g":["현대의 원자 모형을 불확정성 원리와 확률을 기반으로 설명하고, 보어의 원자 모형과 비교할 수 있다."],"s":"u","k":["불확정성","원리","현대","원자","모형","확률"]},{"t":"05 별빛의 생성과 스펙트럼 분석","p":110,"g":["별에서 핵융합으로 에너지가 생성되고 빛이 방출되는 원리를 알고, 별빛의 스펙트럼에 기반하여 별의 구성 원소를 추리할 수 있다."],"s":"u","k":["별빛","생성","스펙트럼","핵융합","생성되","방출되"]}]}]},{"id":"sci5","cat":"과학","name":"화학 반응의 세계","pub":"비상교육","status":"ok","note":"","units":[{"t":"Ⅰ 산 염기 평형","p":11,"c":[{"t":"01 산과 염기","p":11,"g":["브뢴스테드-라우리 정의에 따라 산과 염기를 구별할 수 있다.","이온화 상수를 이용하여 산과 염기의 상대적 세기를 설명할 수 있다.","이온화 상수를 이용하여 약산과 약염기 수용액의 pH를 구할 수 있다."],"s":"t","k":["염기","이온화","상수","세기","브뢴스테드","라우리"]},{"t":"02 중화 적정 곡선","p":19,"g":["중화 적정 실험의 pH 변화를 그래프로 나타내고 해석할 수 있다."],"s":"t","k":["중화","적정","곡선","실험","pH","변화"]},{"t":"03 염의 가수 분해","p":23,"g":["이온화 상수를 이용하여 염의 가수 분해를 설명할 수 있다.","염 수용액의 액성을 예측하고, 실험 측정값과 비교할 수 있다."],"s":"t","k":["가수","짝산","짝염기","이온화","상수","수용액"]},{"t":"04 완충 작용","p":29,"g":["완충 용액의 원리를 설명할 수 있다.","화학 평형으로 생체 내 완충 작용을 설명하고, 화학 원리의 신비로움을 느낄 수 있다."],"s":"t","k":["완충","작용","용액","생체","원리","화학"]}]},{"t":"Ⅱ 산화·환원 반응","p":45,"c":[{"t":"01 산화·환원 반응","p":45,"g":["전자의 이동과 산화수 변화로 산화·환원 반응을 설명할 수 있다.","반쪽 반응식을 활용하여 산화·환원 반응식을 완성할 수 있다."],"s":"t","k":["산화","환원","반응","전자","이동","산화수"]},{"t":"02 화학 전지","p":55,"g":["실용 전지의 구조적 공통점을 설명할 수 있다.","화학 전지의 원리를 산화·환원 반응으로 설명할 수 있다.","표준 환원 전위를 이용하여 전위차를 구할 수 있다."],"s":"t","k":["화학","발전","원리","전위","실용","구조적"]},{"t":"03 전기 분해","p":66,"g":["전기 분해의 원리를 산화·환원 반응으로 설명할 수 있다.","산업 현장에서 활용되는 전기 분해의 예를 설명할 수 있다."],"s":"t","k":["전기","원리","산화","환원","반응","산업"]},{"t":"04 산화·환원 반응과 우리 생활","p":72,"g":["생명 현상과 화학 전지에서 일어나는 다양한 산화·환원 반응을 설명할 수 있다.","다양한 산화·환원 반응을 조사하여 화학의 신비로움을 느낄 수 있다."],"s":"t","k":["산화","환원","반응","생명","화학","일어"]}]},{"t":"Ⅲ 탄소 화합물과 반응","p":87,"c":[{"t":"01 탄소 화합물","p":87,"g":["일상생활에 유용한 탄소 화합물을 작용기에 따라 분류할 수 있다."],"s":"t","k":["탄소","화합물","일상생활","작용기"]},{"t":"02 탄소 화합물의 반응","p":95,"g":["간단한 탄소 화합물의 반응을 작용기의 변화로 설명할 수 있다."],"s":"t","k":["탄소","화합물","반응","작용기","변화"]},{"t":"03 고분자","p":99,"g":["단위체의 중합 반응으로 다양한 고분자가 만들어지는 것을 이해하고 화학 반응의 유용성을 인식할 수 있다."],"s":"t","k":["고분자","단위체","중합","반응","천연","합성"]},{"t":"04 탄소 화합물과 과학·기술·사회","p":105,"g":["탄소 화합물의 반응으로 새로운 물질이 만들어지는 것을 이해한다.","탄소 화합물이 과학-기술-사회 발전에 끼친 영향을 조사하여 화학의 유용성을 깨달을 수 있다."],"s":"t","k":["탄소","화합물","과학","기술","반응","새로운"]}]}]},{"id":"sci6","cat":"과학","name":"생물의 유전","pub":"미래엔","status":"ok","note":"","units":[{"t":"Ⅰ 유전자와 유전물질","p":9,"c":[{"t":"1 사람의 유전과 유전병","p":9,"c":[{"t":"01 유전형질의 전달과 사람의 유전 연구","p":9,"g":["유전형질이 유전자를 통해 자손으로 유전된다는 것을 설명할 수 있다.","사람의 유전을 연구하기 어렵다는 것을 이해하고, 사람의 유전 연구 방법의 사례를 설명할 수 있다."],"s":"t","k":["유전형질","전달","사람","유전","연구","유전자"]},{"t":"02 사람의 유전 현상","p":14,"g":["상염색체 유전과 성염색체 유전의 양상 차이를 설명할 수 있다.","사람의 다유전자유전 현상을 설명할 수 있다."],"s":"t","k":["사람","유전","상염색체","성염색체","양상","다유전자유전"]},{"t":"03 사람의 유전병","p":23,"g":["염색체이상에 의한 유전병과 유전자이상에 의한 유전병을 구분하여 설명할 수 있다."],"s":"t","k":["사람","유전병","염색체이상","유전자이상"]}]},{"t":"2 유전물질","p":31,"c":[{"t":"01 DNA의 구조","p":31,"g":["유전물질과 DNA의 구조 규명 관련 과학사적 연구 결과를 설명할 수 있다.","DNA의 구조를 설명할 수 있다."],"s":"t","k":["DNA","구조","유전물질","규명","과학사적","연구"]},{"t":"02 유전체 구성과 유전자 구조","p":40,"g":["원핵세포와 진핵세포의 유전체 구성과 유전자 구조를 이해하고 공통점과 차이점을 설명할 수 있다."],"s":"t","k":["유전체","구성","유전자","구조","원핵세포","진핵세포"]},{"t":"03 DNA의 복제","p":42,"g":["반보존적 복제 과정의 의미를 설명할 수 있다.","DNA 복제 과정을 설명할 수 있다."],"s":"t","k":["DNA","복제","반보존적"]}]}]},{"t":"Ⅱ 유전자의 발현","p":57,"c":[{"t":"1 유전자발현 과정","p":57,"c":[{"t":"01 유전정보의 흐름","p":57,"g":["유전자와 단백질의 관계를 설명할 수 있다.","생물에서 유전형질이 발현되는 것을 중심원리로 설명할 수 있다."],"s":"t","k":["유전정보","흐름","중심원리","유전자","단백질","생물"]},{"t":"02 전사와 번역","p":60,"g":["모형을 이용하여 유전자발현 과정을 설명할 수 있다.","유전부호 표를 이용하여 유전정보를 해독할 수 있다."],"s":"t","k":["전사","번역","모형","유전자발현","유전부호","유전정보"]}]},{"t":"2 유전자발현 조절","p":71,"c":[{"t":"01 전사에서의 유전자발현 조절","p":71,"g":["원핵생물의 전사 조절 과정을 설명할 수 있다.","진핵생물의 전사 조절 과정을 원핵생물과 비교하여 설명할 수 있다."],"s":"t","k":["전사","유전자발현","조절","원핵생물","진핵생물"]},{"t":"02 발생에서의 유전자발현 조절","p":76,"g":["생물의 발생 초기 단계의 유전자발현 조절 과정을 설명할 수 있다."],"s":"t","k":["발생","유전자발현","조절","생물","초기","단계"]},{"t":"03 유전자발현 조절 및 발생 연구와 인류 복지","p":80,"g":["유전자발현 조절 및 발생에 대한 연구가 인류 복지에 기여했음을 사례를 들어 설명할 수 있다."],"s":"t","k":["유전자발현","조절","발생","연구","인류","기여했음"]}]}]},{"t":"Ⅲ 생명공학기술","p":91,"c":[{"t":"1 생명공학기술의 발달과 활용","p":91,"c":[{"t":"01 생명공학기술의 발달","p":91,"g":["생명공학기술 발달 과정에서의 주요 사건을 설명할 수 있다."],"s":"t","k":["생명공학기술","발달","사건"]},{"t":"02 난치병 치료에 활용하는 생명공학기술","p":94,"g":["생명공학기술을 이용한 난치병 치료법의 전망을 설명할 수 있다."],"s":"t","k":["난치병","치료","생명공학기술","치료법","전망"]},{"t":"03 생명공학기술 관련 학문 분야와 활용 사례","p":100,"g":["생명공학기술 관련 학문 분야가 우리 생활과 산업에 활용된 사례를 설명할 수 있다."],"s":"t","k":["생명공학기술","학문","분야","산업"]}]},{"t":"2 생명공학기술의 영향과 생명윤리","p":109,"c":[{"t":"01 유전자변형생물체(LMO)의 특징과 영향","p":109,"g":["유전자변형생물체(LMO)의 특징을 설명할 수 있다.","유전자변형생물체(LMO)가 사람과 생태계에 미치는 영향을 설명할 수 있다."],"s":"t","k":["유전자변형생물체","LMO","사람","생태계","미치"]},{"t":"02 생명공학기술과 생명윤리","p":112,"g":["생명공학기술과 관련된 생명윤리 쟁점을 설명할 수 있다."],"s":"t","k":["생명공학기술","생명윤리","쟁점"]}]}]}]},{"id":"sci7","cat":"과학","name":"기후변화와 환경생태","pub":"씨마스","status":"ok","note":"","units":[{"t":"Ⅰ 기후와 환경 생태의 특성","p":9,"c":[{"t":"1 날씨와 기후","p":12,"g":["날씨와 기후를 비교하여 설명할 수 있다.","기후를 결정하는 기후 요소와 기후 인자를 설명할 수 있다."],"s":"t","k":["날씨","기후","특성","요소","인자"]},{"t":"2 기후 시스템","p":22,"g":["지구시스템을 구성하는 요소를 설명할 수 있다.","지구시스템의 구성 요소 간 상호작용을 설명할 수 있다."],"s":"t","k":["기후","시스템","지구시스템","상호작용","물질","순환"]},{"t":"3 기후와 환경 생태계의 상호작용","p":34,"g":["과거부터 현재까지의 기후 변화를 설명할 수 있다.","생태계의 구성 요소를 이해하고, 기후 변화와 생태계의 변화를 연관지어 설명할 수 있다."],"s":"t","k":["기후","환경","생태계","상호작용","변화","과거"]}]},{"t":"Ⅱ 기후 위기와 환경 생태 변화","p":46,"c":[{"t":"1 기후 위기","p":50,"g":["기후 위기의 주요 원인인 온실 효과의 메커니즘을 설명할 수 있다.","현재 기후 변화 특성을 왜 위기라고 하는지 심각성을 인식할 수 있다."],"s":"t","k":["기후","위기","변화","요인","지구","온난화"]},{"t":"2 해수면 상승","p":62,"g":["해수면 상승 원인인 빙상의 융해와 열팽창을 설명할 수 있다.","해수면 상승의 특징에 따른 기후 위기 상황을 설명할 수 있다."],"s":"t","k":["상승","원인","재난","빙상","열팽창"]},{"t":"3 극한 기상","p":72,"g":["극한 기상 현상의 대표적인 사례를 설명할 수 있다.","극한 기상 현상이 증가하는 원인을 설명할 수 있다.","극한 기상 현상이 환경과 생태계에 미치는 영향을 사례로 설명할 수 있다."],"s":"t","k":["기상","기후","변화","환경","생태"]},{"t":"4 기후 변화 시나리오","p":86,"g":["기후 변화 시나리오에 따른 미래 생태계 변화 전망 보고서를 찾아 해석할 수 있다.","미래의 기후와 생태계의 변화 양상을 이해하고 시각화할 수 있다."],"s":"t","k":["기후","변화","시나리오","미래","생태계","양상"]},{"t":"5 꽃의 개화 시기 변화","p":100,"g":["꽃의 개화 시기 변화 자료를 조사할 수 있다.","꽃의 개화 시기 변화가 우리 생활에 끼치는 영향을 추론할 수 있다."],"s":"t","k":["개화","시기","변화","자료"]},{"t":"6 곤충의 개체 수 감소","p":110,"g":["꿀벌을 비롯한 곤충의 개체 수 감소 원인을 기후 변화와 연계하여 설명할 수 있다."],"s":"t","k":["곤충","개체","감소","원인","꿀벌"]},{"t":"7 수생태계의 생물다양성 변화","p":120,"g":["수생태계의 물꽃 현상을 이해할 수 있다.","기후 변화가 수생태계의 생물다양성에 끼치는 영향을 추론할 수 있다."],"s":"t","k":["수생태계","생물다양성","변화","물꽃","원인","기후"]},{"t":"8 곤충 매개 감염병의 확산","p":130,"g":["곤충 매개 감염병을 이해할 수 있다.","곤충 매개 감염병과 기후 변화를 연계하여 설명할 수 있다."],"s":"t","k":["곤충","매개","감염병","확산","기후","변화"]}]},{"t":"Ⅲ 기후 위기에 대응하는 우리의 노력","p":142,"c":[{"t":"1 해양생태계의 변화와 복원","p":146,"g":["산호 백화, 바다 사막화 등 기후 변화가 해양생태계에 미치는 영향과 이를 복원할 과학 기술 사례를 설명할 수 있다."],"s":"t","k":["해양생태계","변화","복원","산호","백화","사막화"]},{"t":"2 기후 재해와 대응","p":158,"g":["기후 변화에 따른 기후 재해를 이해할 수 있다.","기후 재해를 극복하기 위한 인류의 노력을 논의할 수 있다."],"s":"t","k":["기후","대응","인류","노력","변화"]},{"t":"3 탄소 중립","p":168,"g":["탄소 중립을 설명할 수 있다.","탄소 저감 관련 과학 기술 개발의 현황을 알아보고, 적용 사례를 제시할 수 있다."],"s":"t","k":["탄소","중립","신재생","저감","과학","기술"]},{"t":"4 기후 위기 대응 노력","p":178,"g":["위기 대응을 위한 국제 사회의 노력을 설명할 수 있다.","민주 시민으로서 참여 방안을 제안할 수 있다."],"s":"t","k":["기후","위기","대응","노력","국제","환경"]}]}]}]}</script>
+<script>
+(function(){
+"use strict";
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var CATS = ["국어","영어","수학","사회","역사","윤리","과학"];
+var SUBJ = DATA.subjects;
+var MAXSEL = 4;
+var state = {cat: CATS[0], open: {}, sel: [], q: ""};
+
+function $(s,r){return (r||document).querySelector(s)}
+function el(tag, attrs, kids){
+  var e=document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==="class") e.className=attrs[k];
+    else if(k==="text") e.textContent=attrs[k];
+    else if(k.slice(0,2)==="on") e.addEventListener(k.slice(2),attrs[k]);
+    else if(attrs[k]!==false && attrs[k]!==null && attrs[k]!==undefined) e.setAttribute(k,attrs[k]);
+  }
+  (kids||[]).forEach(function(c){ if(c==null) return; e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  return e;
+}
+function norm(s){return (s||"").toLowerCase().replace(/\s+/g,"")}
+function cleanTitle(t){
+  return (t||"").replace(/^(\d{1,2}|[Ⅰ-Ⅹ]+)[\.\s]+/,"").replace(/^\(\d\)\s*/,"").replace(/^(탐구\d|주제 \d+|작품 읽기 ?\d?)\s*/,"").trim() || t;
+}
+
+/* ---------- 저장 ---------- */
+function loadSel(){
+  try{ var v=JSON.parse(localStorage.getItem("g3sel")||"[]"); if(Array.isArray(v)) state.sel=v.filter(function(id){return SUBJ.some(function(s){return s.id===id})}).slice(0,MAXSEL); }catch(e){}
+}
+function saveSel(){ try{ localStorage.setItem("g3sel", JSON.stringify(state.sel)); }catch(e){} }
+
+/* ---------- 토스트 ---------- */
+var toastT;
+function toast(msg){
+  var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("show")},2600);
+}
+
+/* ---------- 노드 도우미 ---------- */
+function walk(nodes, fn, path){
+  (nodes||[]).forEach(function(n){
+    var p=(path||[]).concat([n]);
+    fn(n,p);
+    if(n.c && n.c.length) walk(n.c, fn, p);
+  });
+}
+function isLeaf(n){return !(n.c && n.c.length)}
+function srcBadge(n){
+  if(n.s==="o") return el("span",{class:"badge ocr",title:"스캔 글자 인식(OCR)으로 읽은 문장이에요. 글자가 조금 틀릴 수 있어요.",text:"OCR"});
+  if(n.s==="p") return el("span",{class:"badge plan",title:"교수학습 및 평가 운영 계획 예시 문서에서 옮긴 내용이에요. 교과서 본문 문장이 아니에요.",text:"운영 계획 예시"});
+  return null;
+}
+function goalBlock(n, label){
+  if(!n.g || !n.g.length) return null;
+  var box=el("div");
+  box.appendChild(el("div",{class:"glabel"},[n.gl||label||"학습 목표", " ", srcBadge(n)]));
+  var ul=el("ul",{class:"goals"});
+  n.g.forEach(function(g){ ul.appendChild(el("li",{text:g})); });
+  box.appendChild(ul);
+  return box;
+}
+function actBlock(n){
+  if(!n.a || !n.a.length) return null;
+  var box=el("div");
+  box.appendChild(el("div",{class:"glabel"},[n.al||"수업 내용", " ", n.s==="p"?srcBadge(n):null]));
+  var ul=el("ul",{class:"goals"});
+  n.a.forEach(function(g){ ul.appendChild(el("li",{text:g})); });
+  box.appendChild(ul);
+  return box;
+}
+
+/* ---------- 과목 카드 ---------- */
+function stat(s){
+  var units=0, leaves=0, nog=0, ocr=false;
+  (s.units||[]).forEach(function(u){units++});
+  walk(s.units,function(n){ if(n.s==="o") ocr=true; if(isLeaf(n)){leaves++;} });
+  return {units:units,leaves:leaves,nog:nog,ocr:ocr};
+}
+function pickBox(s){
+  var on=state.sel.indexOf(s.id)>=0;
+  var cb=el("input",{type:"checkbox","aria-label":s.name+" 내 선택 과목에 담기"});
+  cb.checked=on;
+  cb.addEventListener("change",function(){
+    if(cb.checked){
+      if(state.sel.length>=MAXSEL){ cb.checked=false; toast("내 선택 과목은 최대 "+MAXSEL+"개까지 담을 수 있어요."); return; }
+      state.sel.push(s.id);
+    } else state.sel=state.sel.filter(function(x){return x!==s.id});
+    saveSel(); renderSel(); render();
+  });
+  return el("label",{class:"pick"},[cb,"내 선택"]);
+}
+function renderLeaf(s, n, parentHasGoals){
+  var d=el("div",{class:"leaf"});
+  var head=el("div",{class:"lt"},[
+    el("div",{class:"ltt"},[cleanTitle(n.t), n.p?el("span",{class:"pg",text:n.p+"쪽"}):el("span",{class:"pg"})])
+  ]);
+  d.appendChild(head);
+  var gb=goalBlock(n);
+  if(gb) d.appendChild(gb);
+  var ab=actBlock(n);
+  if(ab) d.appendChild(ab);
+  if(gb||ab){}
+  else if(n.ig) d.appendChild(el("div",{class:"inherit",text:"이 단원의 학습 목표는 위 상위 단원에 함께 적혀 있어요."}));
+  var kw=el("div",{class:"kws"},[el("span",{class:"klabel",text:"핵심 개념"})]);
+  if(n.k&&n.k.length) n.k.forEach(function(k){ kw.appendChild(el("button",{class:"chip",type:"button",title:"이 낱말로 검색",onclick:function(){setQuery(k)}},[k])); });
+  d.appendChild(kw);
+  return d;
+}
+function renderNodeTree(s, nodes, depth){
+  var frag=document.createDocumentFragment();
+  nodes.forEach(function(n){
+    if(isLeaf(n)){ frag.appendChild(renderLeaf(s,n)); return; }
+    var m=el("div",{class:"mid"});
+    m.appendChild(el("div",{class:"mt"},[cleanTitle(n.t), n.p?el("span",{class:"pg",text:n.p+"쪽"}):null]));
+    var gb=goalBlock(n,"학습 목표");
+    if(gb) m.appendChild(gb);
+    var ab2=actBlock(n);
+    if(ab2) m.appendChild(ab2);
+    m.appendChild(renderNodeTree(s,n.c,depth+1));
+    frag.appendChild(m);
+  });
+  return frag;
+}
+function renderUnit(s, u, idx){
+  var key=s.id+"#"+idx;
+  var box=el("div",{class:"unit"+(state.open[key]?" open":"")});
+  var h=el("div",{class:"uh",role:"button",tabindex:"0","aria-expanded":state.open[key]?"true":"false"},[
+    el("span",{class:"arrow",text:"▶"}),
+    el("span",{text:u.t+(u.p?"":"")}),
+    u.p?el("span",{class:"pg",text:u.p+"쪽~"}):null
+  ]);
+  function tog(){ state.open[key]=!state.open[key]; box.classList.toggle("open",!!state.open[key]); h.setAttribute("aria-expanded",state.open[key]?"true":"false"); }
+  h.addEventListener("click",tog);
+  h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();} });
+  box.appendChild(h);
+  var b=el("div",{class:"ub"});
+  if(u.i) b.appendChild(el("div",{class:"intro"},[el("b",{text:"단원 도입 문장(학습 목표 아님): "}),u.i]));
+  var ug=goalBlock(u,"대단원 학습 목표");
+  if(ug) b.appendChild(ug);
+  var ua=actBlock(u);
+  if(ua) b.appendChild(ua);
+  if(u.c && u.c.length) b.appendChild(renderNodeTree(s,u.c,1));
+  else b.appendChild(renderLeaf(s,u));
+  box.appendChild(b);
+  return box;
+}
+function renderCard(s){
+  var st=stat(s);
+  var open=!!state.open["card:"+s.id];
+  var card=el("div",{class:"card"+(open?" open":"")+(s.status==="missing"?" missing":"")+(state.sel.indexOf(s.id)>=0?" selected":""),id:"card-"+s.id});
+  var badges=el("div",{class:"badges"});
+  if(s.status!=="missing") badges.appendChild(el("span",{class:"badge",text:"대단원 "+st.units+"개"}));
+  if(st.ocr) badges.appendChild(el("span",{class:"badge ocr",text:"OCR 포함"}));
+  var head=el("div",{class:"chead"},[
+    el("div",{},[el("h3",{class:"cname",text:s.name}),el("div",{class:"cpub",text:s.cat+" · "+s.pub}),badges]),
+    pickBox(s)
+  ]);
+  card.appendChild(head);
+  if(s.note) card.appendChild(el("div",{class:"note",text:s.note}));
+  if(s.status==="missing"){
+    card.appendChild(el("div",{class:"note",text:"이 교과서의 PDF를 구하지 못해 단원 정보를 채우지 못했어요. 담당 선생님이나 교과서에서 직접 확인해 주세요."}));
+  } else {
+    card.appendChild(el("div",{class:"cactions"},[
+      el("button",{class:"btn"+(open?"":" primary"),type:"button",onclick:function(){state.open["card:"+s.id]=!state.open["card:"+s.id]; render(); if(state.open["card:"+s.id]){var c=document.getElementById("card-"+s.id); if(c) c.scrollIntoView({block:"nearest"});} }},[open?"접기":"단원 보기"]),
+      open?el("button",{class:"btn",type:"button",onclick:function(){
+        var anyClosed=s.units.some(function(u,i){return !state.open[s.id+"#"+i]});
+        s.units.forEach(function(u,i){state.open[s.id+"#"+i]=anyClosed}); render();
+      }},["대단원 모두 펼치기/접기"]):null
+    ]));
+    var det=el("div",{class:"detail"});
+    s.units.forEach(function(u,i){ det.appendChild(renderUnit(s,u,i)); });
+    card.appendChild(det);
+  }
+  return card;
+}
+
+/* ---------- 탭 / 선택 ---------- */
+function renderTabs(){
+  var t=$("#tabs"); t.textContent="";
+  CATS.forEach(function(c){
+    var n=SUBJ.filter(function(s){return s.cat===c}).length;
+    var b=el("button",{class:"tab",type:"button",role:"tab","aria-selected":state.cat===c?"true":"false",onclick:function(){state.cat=c; render();}},[c,el("small",{text:n})]);
+    t.appendChild(b);
+  });
+}
+function renderSel(){
+  var box=$("#slots"); box.textContent="";
+  for(var i=0;i<MAXSEL;i++){
+    var id=state.sel[i], s=SUBJ.filter(function(x){return x.id===id})[0];
+    var slot=el("div",{class:"slot"+(s?" on":"")},[el("b",{text:"선택교과 "+(i+1)})]);
+    if(s){
+      slot.appendChild(el("button",{class:"x",type:"button","aria-label":s.name+" 빼기",onclick:(function(sid){return function(){state.sel=state.sel.filter(function(x){return x!==sid}); saveSel(); renderSel(); render();}})(s.id)},["×"]));
+      slot.appendChild(document.createTextNode(s.name));
+      slot.appendChild(el("div",{class:"cpub",text:s.pub}));
+    } else slot.appendChild(el("span",{class:"hint",text:"비어 있음"}));
+    box.appendChild(slot);
+  }
+  $("#selcount").textContent="("+state.sel.length+"/"+MAXSEL+")";
+}
+function renderPanel(){
+  var p=$("#panel"); p.textContent="";
+  var list=SUBJ.filter(function(s){return s.cat===state.cat});
+  var g=el("div",{class:"grid"});
+  list.forEach(function(s){ g.appendChild(renderCard(s)); });
+  p.appendChild(g);
+}
+
+/* ---------- 검색 ---------- */
+var INDEX=null;
+function buildIndex(){
+  INDEX=[];
+  SUBJ.forEach(function(s){
+    function visit(nodes, path){
+      nodes.forEach(function(n){
+        var np=path.concat([n]);
+        var isl=isLeaf(n);
+        var goals=(n.g||[]).slice();
+        // 상위 단원의 학습 목표도 검색 대상에 포함
+        var anc=[]; path.forEach(function(a){ (a.g||[]).forEach(function(x){anc.push(x)}); });
+        var par=path.length?path[path.length-1].t:"";
+        var text=[n.t,par,goals.join(" "),(n.a||[]).join(" "),(isl?anc.join(" "):""),(n.k||[]).join(" ")].join(" ");
+        if(isl || (n.g&&n.g.length)){
+          INDEX.push({s:s,n:n,path:np,hay:norm(text),leaf:isl});
+        }
+        if(!isl) visit(n.c, np);
+      });
+    }
+    visit(s.units||[],[]);
+  });
+}
+function hl(text, terms){
+  var frag=document.createDocumentFragment();
+  if(!terms.length){ frag.appendChild(document.createTextNode(text)); return frag; }
+  var low=text.toLowerCase(), pos=0, spans=[];
+  terms.forEach(function(t){ var i=0; t=t.toLowerCase(); if(!t) return; while((i=low.indexOf(t,i))>=0){ spans.push([i,i+t.length]); i+=t.length; } });
+  spans.sort(function(a,b){return a[0]-b[0]});
+  var merged=[]; spans.forEach(function(sp){ var l=merged[merged.length-1]; if(l&&sp[0]<=l[1]) l[1]=Math.max(l[1],sp[1]); else merged.push(sp.slice()); });
+  merged.forEach(function(sp){
+    if(sp[0]>pos) frag.appendChild(document.createTextNode(text.slice(pos,sp[0])));
+    frag.appendChild(el("mark",{text:text.slice(sp[0],sp[1])}));
+    pos=sp[1];
+  });
+  if(pos<text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+  return frag;
+}
+function renderResults(){
+  var box=$("#results"); box.textContent="";
+  var q=state.q.trim();
+  var terms=q.split(/\s+/).filter(Boolean);
+  var onlysel=$("#onlysel").checked && state.sel.length>0;
+  var hits=INDEX.filter(function(it){
+    if(onlysel && state.sel.indexOf(it.s.id)<0) return false;
+    return terms.every(function(t){return it.hay.indexOf(norm(t))>=0});
+  });
+  var by={};
+  hits.forEach(function(h){ (by[h.s.id]=by[h.s.id]||[]).push(h); });
+  var order=[]; CATS.forEach(function(c){ SUBJ.forEach(function(s){ if(s.cat===c && by[s.id]) order.push(s); }); });
+  order.sort(function(a,b){ return (state.sel.indexOf(b.id)>=0?1:0)-(state.sel.indexOf(a.id)>=0?1:0); });
+  var total=hits.length;
+  box.appendChild(el("div",{class:"res-sub"},[el("b",{text:"‘"+q+"’ 검색 결과"}),el("span",{class:"cnt",text:"과목 "+order.length+"개 · 단원 "+total+"곳"+(onlysel?" (내 선택 과목만)":"")})]));
+  if(!total){
+    var e=el("div",{class:"empty"},[
+      "관련 단원을 찾지 못했어요. 다른 낱말로 검색해 보세요."
+    ]);
+    box.appendChild(e); return;
+  }
+  order.forEach(function(s){
+    var items=by[s.id];
+    var sec=el("div",{class:"card res-card",style:"margin:10px 0"});
+    var on=state.sel.indexOf(s.id)>=0;
+    sec.appendChild(el("div",{class:"chead"},[
+      el("div",{},[el("h3",{class:"cname"},[s.name," ",on?el("span",{class:"badge sel-on",text:"내 선택"}):null]),el("div",{class:"cpub",text:s.cat+" · "+s.pub+" · "+items.length+"곳"})]),
+      pickBox(s)
+    ]));
+    var LIM=10;
+    var more=null;
+    if(items.length>LIM){
+      more=el("button",{class:"btn",type:"button",style:"margin-top:8px",onclick:function(){
+        sec.querySelectorAll(".leaf.extra").forEach(function(x){x.style.display=""});
+        more.style.display="none";
+      }},["나머지 "+(items.length-LIM)+"곳 더 보기"]);
+    }
+    items.forEach(function(h,idx){
+      var n=h.n;
+      var d=el("div",{class:"leaf"+(idx>=LIM?" extra":"")});
+      if(idx>=LIM) d.style.display="none";
+      var pathTxt=h.path.map(function(x){return cleanTitle(x.t)}).join(" › ");
+      d.appendChild(el("div",{class:"lt"},[
+        el("div",{},[el("div",{class:"path"},[hl(h.path.slice(0,-1).map(function(x){return cleanTitle(x.t)}).join(" › "),terms)]),
+          el("div",{class:"ltt"},[hl(cleanTitle(n.t),terms), n.p?el("span",{class:"pg",text:n.p+"쪽"}):null])])
+      ]));
+      if(n.g&&n.g.length){
+        d.appendChild(el("div",{class:"glabel"},[(n.gl||"학습 목표")+" ",srcBadge(n)]));
+        var ul=el("ul",{class:"goals"}); n.g.forEach(function(g){ ul.appendChild(el("li",{},[hl(g,terms)])); }); d.appendChild(ul);
+      } else {
+        var anc=null; h.path.slice(0,-1).forEach(function(a){ if(a.g&&a.g.length) anc=a; });
+        if(anc){
+          d.appendChild(el("div",{class:"glabel"},[(anc.gl||"학습 목표")+"(상위 단원: "+cleanTitle(anc.t)+") ",srcBadge(anc)]));
+          var ul2=el("ul",{class:"goals"}); anc.g.forEach(function(g){ ul2.appendChild(el("li",{},[hl(g,terms)])); }); d.appendChild(ul2);
+        }
+      }
+      var kw=el("div",{class:"kws"},[el("span",{class:"klabel",text:"핵심 개념"})]);
+      if(n.k&&n.k.length) n.k.forEach(function(k){ kw.appendChild(el("button",{class:"chip",type:"button",onclick:function(){setQuery(k)}},[hl(k,terms)])); });
+      d.appendChild(kw);
+      sec.appendChild(d);
+    });
+    if(more) sec.appendChild(more);
+    box.appendChild(sec);
+  });
+}
+function setQuery(v){ $("#q").value=v; state.q=v; render(); window.scrollTo({top:0,behavior:"smooth"}); $("#q").focus(); }
+
+function render(){
+  renderTabs();
+  var searching = state.q.trim().length>0;
+  $("#tabsArea").hidden=searching;
+  $("#results").hidden=!searching;
+  $("#onlysel-wrap").style.display = state.sel.length? "" : "none";
+  if(searching){ if(!INDEX) buildIndex(); renderResults(); }
+  else renderPanel();
+}
+
+function init(){
+  loadSel();
+  ["효소","기후","데이터","확률","인공지능","경제"].forEach(function(w){
+    $("#examples").appendChild(el("button",{class:"chip",type:"button",onclick:function(){setQuery(w)}},[w]));
+  });
+  $("#q").addEventListener("input",function(e){ state.q=e.target.value; render(); });
+  $("#qclear").addEventListener("click",function(){ $("#q").value=""; state.q=""; render(); });
+  $("#onlysel").addEventListener("change",function(){ if(state.q.trim()) renderResults(); });
+  window.addEventListener("beforeprint",function(){ document.body.classList.add("printing"); });
+  renderSel(); render();
+}
+init();
+})();
+</script>
+</body>
+</html>
